@@ -5,7 +5,28 @@ import { ArrowUpRight } from 'lucide-react';
 import aiSystemsResearchImg from '../assets/images/ai_systems_research.webp';
 import cloudPlatformImg from '../assets/images/cloud_platform_engineering.webp';
 
-export const SelectedWork: React.FC = () => {
+type NavigateFn = (
+  page: 'home' | 'research' | 'work' | 'writing' | 'about' | 'article' | 'thread',
+  param?: string,
+) => void;
+
+interface SelectedWorkProps {
+  onNavigate?: NavigateFn;
+}
+
+export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
+  const activate = (fn: () => void) => ({
+    role: 'button' as const,
+    tabIndex: 0,
+    onClick: fn,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fn();
+      }
+    },
+  });
+
   return (
     <section id="selected-work" className="relative w-full py-24 sm:py-32 md:py-36 bg-black text-white px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20">
       <div className="w-full max-w-[1600px] mx-auto">
@@ -30,7 +51,9 @@ export const SelectedWork: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.6 }}
-            className="group rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0b0b0e] overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 cursor-pointer"
+            aria-label="Open Memory & Continuity research thread"
+            {...activate(() => onNavigate?.('thread', 'thread-01'))}
+            className="group rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0b0b0e] overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             style={{
               boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.5)',
             }}
@@ -74,7 +97,9 @@ export const SelectedWork: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.6, delay: 0.15 }}
-            className="group rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0b0b0e] overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 cursor-pointer"
+            aria-label="Open Cloud & Platform Engineering work"
+            {...activate(() => onNavigate?.('work'))}
+            className="group rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0b0b0e] overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             style={{
               boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.5)',
             }}

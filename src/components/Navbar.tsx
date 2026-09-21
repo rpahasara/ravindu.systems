@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { FoxLogo } from './FoxLogo';
@@ -11,11 +11,16 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Ensure the mobile menu never gets left open across a route change (e.g. Back button)
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [currentPage]);
+
   const navLinks = [
-    { name: 'Research', key: 'research', href: '#research' },
-    { name: 'Work', key: 'work', href: '#work' },
-    { name: 'Writing', key: 'writing', href: '#writing' },
-    { name: 'About', key: 'about', href: '#about' },
+    { name: 'Research', key: 'research', href: '/research' },
+    { name: 'Work', key: 'work', href: '/work' },
+    { name: 'Writing', key: 'writing', href: '/writing' },
+    { name: 'About', key: 'about', href: '/about' },
   ];
 
   return (
@@ -50,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
           {/* Brand Logo & Name Lockup */}
           <a
             id="brand-logo"
-            href="#"
+            href="/"
             className="group flex items-center gap-2.5 sm:gap-3 transition-opacity select-none pl-0.5 whitespace-nowrap"
             onClick={(e) => {
               e.preventDefault();

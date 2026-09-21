@@ -21,61 +21,114 @@ import { ArticleReader } from './pages/ArticleReader';
 
 export type PageView = 'home' | 'research' | 'work' | 'writing' | 'about' | 'article' | 'thread';
 
+interface RouteState {
+  page: PageView;
+  articleId?: string | null;
+  threadId?: string | null;
+}
+
+// Friendly aliases that resolve to canonical thread ids (keeps older shared links working)
+const THREAD_ALIASES: Record<string, string> = {
+  memory: 'thread-01',
+};
+
+// Clean pathname architecture:
+//   /                          → home
+//   /research                  → research overview
+//   /research/threads/<id>     → research thread
+//   /work                      → work
+//   /writing                   → writing index
+//   /writing/<slug>            → essay/article
+//   /about                     → about
+function toPath(page: PageView, param?: string): string {
+  switch (page) {
+    case 'research':
+      return '/research';
+    case 'work':
+      return '/work';
+    case 'writing':
+      return '/writing';
+    case 'about':
+      return '/about';
+    case 'article':
+      return param ? `/writing/${param}` : '/writing';
+    case 'thread':
+      return param ? `/research/threads/${param}` : '/research';
+    case 'home':
+    default:
+      return '/';
+  }
+}
+
+function parsePath(pathname: string): RouteState {
+  const segments = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  if (segments.length === 0) return { page: 'home' };
+  const [a, b, c] = segments;
+
+  if (a === 'research') {
+    if (b === 'threads' && c) {
+      return { page: 'thread', threadId: THREAD_ALIASES[c] || c };
+    }
+    return { page: 'research' };
+  }
+  if (a === 'work') return { page: 'work' };
+  if (a === 'writing') {
+    if (b) return { page: 'article', articleId: b };
+    return { page: 'writing' };
+  }
+  if (a === 'about') return { page: 'about' };
+
+  // Unknown path → home (SPA fallback also routes here on direct entry)
+  return { page: 'home' };
+}
+
+// Translate any legacy hash URL (#research, #thread/x, #essay/x, …) to a clean pathname
+function legacyHashToPath(rawHash: string): string | null {
+  const hash = rawHash.replace(/^#/, '');
+  const lower = hash.toLowerCase();
+  if (!hash || lower === 'home') return '/';
+  if (lower === 'research') return '/research';
+  if (lower === 'work') return '/work';
+  if (lower === 'writing') return '/writing';
+  if (lower === 'about') return '/about';
+  if (lower === 'research/threads/memory') return '/research/threads/thread-01';
+  if (lower.startsWith('essay/')) return `/writing/${hash.slice('essay/'.length)}`;
+  if (lower.startsWith('writing/')) return `/writing/${hash.slice('writing/'.length)}`;
+  if (lower.startsWith('thread/')) return `/research/threads/${hash.slice('thread/'.length)}`;
+  return null;
+}
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<PageView>('home');
-  const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
-  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
+  const [route, setRoute] = useState<RouteState>({ page: 'home' });
 
-  // Sync hash with page state for bookmarking and back/forward navigation
+  // History-based routing: clean pathnames, working refresh/direct-entry (Vercel SPA
+  // fallback rewrites all paths to index.html) and native Back/Forward via popstate.
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '').toLowerCase();
-      if (!hash || hash === 'home') {
-        setCurrentPage('home');
-      } else if (hash === 'research') {
-        setCurrentPage('research');
-      } else if (hash === 'work') {
-        setCurrentPage('work');
-      } else if (hash === 'writing') {
-        setCurrentPage('writing');
-      } else if (hash === 'about') {
-        setCurrentPage('about');
-      } else if (hash.startsWith('essay/')) {
-        const id = hash.replace('essay/', '');
-        setSelectedArticleId(id);
-        setCurrentPage('article');
-      } else if (hash.startsWith('writing/')) {
-        const id = hash.replace('writing/', '');
-        setSelectedArticleId(id);
-        setCurrentPage('article');
-      } else if (hash === 'research/threads/memory') {
-        setSelectedThreadId('thread-01');
-        setCurrentPage('thread');
-      } else if (hash.startsWith('thread/')) {
-        const id = hash.replace('thread/', '');
-        setSelectedThreadId(id);
-        setCurrentPage('thread');
+    // One-time migration: rewrite any legacy hash URL to its clean pathname equivalent
+    if (window.location.hash) {
+      const migrated = legacyHashToPath(window.location.hash);
+      if (migrated) {
+        window.history.replaceState({}, '', migrated);
       }
-    };
+    }
 
-    handleHashChange();
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    setRoute(parsePath(window.location.pathname));
+
+    const onPopState = () => setRoute(parsePath(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const navigateTo = (page: PageView, param?: string) => {
-    setCurrentPage(page);
-    if (page === 'article' && param) {
-      setSelectedArticleId(param);
-      window.location.hash = `essay/${param}`;
-    } else if (page === 'thread' && param) {
-      setSelectedThreadId(param);
-      window.location.hash = `thread/${param}`;
-    } else if (page === 'home') {
-      window.location.hash = '';
-    } else {
-      window.location.hash = page;
+    const path = toPath(page, param);
+    if (path !== window.location.pathname) {
+      window.history.pushState({}, '', path);
     }
+    setRoute({
+      page,
+      articleId: page === 'article' ? param ?? null : null,
+      threadId: page === 'thread' ? param ?? null : null,
+    });
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -92,13 +145,17 @@ export default function App() {
     } else if (key === 'about') {
       navigateTo('about');
     } else if (key === 'contact') {
-      // Scroll to contact section on current page
+      // Contact is an in-page scroll action (to the contact section / footer), not a route.
       const contactEl = document.getElementById('contact-cta') || document.querySelector('footer');
       if (contactEl) {
         contactEl.scrollIntoView({ behavior: 'smooth' });
       }
     }
   };
+
+  const currentPage = route.page;
+  const selectedArticleId = route.articleId ?? null;
+  const selectedThreadId = route.threadId ?? null;
 
   return (
     <div className="relative min-h-screen w-full bg-black text-white font-['Outfit',sans-serif] selection:bg-white selection:text-black">
@@ -118,7 +175,7 @@ export default function App() {
           <Services onNavigate={navigateTo} />
 
           {/* Selected Work */}
-          <SelectedWork />
+          <SelectedWork onNavigate={navigateTo} />
 
           {/* Philosophy & Craft Highlight Banner */}
           <FeatureBanner />
@@ -167,6 +224,7 @@ export default function App() {
           articleId={selectedArticleId || undefined}
           onBack={() => navigateTo('writing')}
           onNavigateThread={(threadId) => navigateTo('thread', threadId)}
+          onNavigateEssay={(essayId) => navigateTo('article', essayId)}
         />
       )}
 
@@ -175,6 +233,7 @@ export default function App() {
           threadId={selectedThreadId || undefined}
           onBack={() => navigateTo('research')}
           onNavigateThread={(threadId) => navigateTo('thread', threadId)}
+          onNavigateEssay={(essayId) => navigateTo('article', essayId)}
         />
       )}
 

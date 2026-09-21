@@ -22,7 +22,7 @@ const FOCUS_ITEMS: FocusItem[] = [
     tag: 'THREAD TH-01',
     targetPage: 'thread',
     targetParam: 'thread-01',
-    href: '#thread/thread-01',
+    href: '/research/threads/thread-01',
   },
   {
     id: 'focus-building',
@@ -32,7 +32,7 @@ const FOCUS_ITEMS: FocusItem[] = [
     tag: 'LAB ARCHITECTURE',
     targetPage: 'research',
     targetParam: undefined,
-    href: '#research',
+    href: '/research',
   },
   {
     id: 'focus-writing',
@@ -42,7 +42,7 @@ const FOCUS_ITEMS: FocusItem[] = [
     tag: 'TECHNICAL ESSAY',
     targetPage: 'article',
     targetParam: 'memory-is-not-truth',
-    href: '#essay/memory-is-not-truth',
+    href: '/writing/memory-is-not-truth',
   },
   {
     id: 'focus-exploring',
@@ -52,7 +52,7 @@ const FOCUS_ITEMS: FocusItem[] = [
     tag: 'THREAD TH-02',
     targetPage: 'thread',
     targetParam: 'thread-02',
-    href: '#thread/thread-02',
+    href: '/research/threads/thread-02',
   },
 ];
 

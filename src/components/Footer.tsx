@@ -14,9 +14,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div className="flex flex-col gap-1.5">
             <a
               id="footer-brand-logo"
-              href="#"
+              href="/"
               onClick={(e) => {
                 e.preventDefault();
+                onNavigate?.('Home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="group flex items-center gap-2.5 text-white text-xs sm:text-[13px] font-semibold tracking-[0.22em] uppercase transition-opacity hover:opacity-80 select-none"
@@ -33,10 +34,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div className="flex flex-wrap items-center gap-5 sm:gap-7 text-xs sm:text-[13px] text-neutral-400">
             <a
               id="footer-link-research"
-              href="#selected-work"
+              href="/research"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById('selected-work')?.scrollIntoView({ behavior: 'smooth' });
                 onNavigate?.('Research');
               }}
               className="hover:text-white transition-colors"
@@ -45,7 +45,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </a>
             <a
               id="footer-link-work"
-              href="#work"
+              href="/work"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate?.('Work');
@@ -56,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </a>
             <a
               id="footer-link-writing"
-              href="#writing"
+              href="/writing"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate?.('Writing');
@@ -67,10 +67,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </a>
             <a
               id="footer-link-about"
-              href="#approach"
+              href="/about"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById('approach')?.scrollIntoView({ behavior: 'smooth' });
                 onNavigate?.('About');
               }}
               className="hover:text-white transition-colors"
@@ -91,7 +90,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </a>
             <a
               id="footer-link-github"
-              href="https://github.com"
+              href="https://github.com/rpahasara"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors text-neutral-400 hover:text-neutral-200"

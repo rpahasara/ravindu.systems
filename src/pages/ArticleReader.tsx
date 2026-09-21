@@ -16,8 +16,21 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
   threadId,
   onBack,
   onNavigateThread,
+  onNavigateEssay,
 }) => {
   const [copied, setCopied] = React.useState(false);
+  const [isCoarsePointer, setIsCoarsePointer] = React.useState(false);
+
+  // Detect touch / coarse-pointer devices so the hover-only "magnify" affordance and
+  // its instruction are suppressed on mobile.
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(pointer: coarse)');
+    const update = () => setIsCoarsePointer(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
 
   // Find essay or thread
   const essay: EssayArticle | undefined = ESSAYS.find((e) => e.id === articleId || e.slug === articleId);
@@ -31,11 +44,24 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
   const readTime = essay ? essay.readTime : 'Research Brief';
   const categoryBadge = essay?.categoryBadge || (thread ? `RESEARCH THREAD // ${thread.code}` : 'TECHNICAL PUBLICATION');
 
-  const handleShare = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
+  const handleShare = async () => {
+    const url = window.location.href;
+    // Prefer the native share sheet where available (mobile / supporting browsers).
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, url });
+      } catch {
+        /* user dismissed the share sheet — no fallback needed */
+      }
+      return;
+    }
+    // Otherwise copy the canonical URL to the clipboard with a small success state.
+    try {
+      await navigator.clipboard?.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable — fail silently */
     }
   };
 
@@ -113,23 +139,25 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
         </header>
 
         {/* Technical Architecture Graphic with Inspection Lens (widened container) */}
-        <div className="my-12 -mx-2 sm:-mx-6 lg:-mx-10">
+        <div className="my-12 lg:-mx-10">
           <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#09090c]">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.06] text-[11px] font-mono text-neutral-400">
+            <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.06] text-[11px] font-mono text-neutral-400">
               <span>FIG 1.0 // STRUCTURAL INVARIANT PROBE</span>
-              <span className="text-neutral-400">HOVER TO MAGNIFY SCHEMATIC</span>
+              {!isCoarsePointer && (
+                <span className="text-neutral-400">HOVER TO MAGNIFY SCHEMATIC</span>
+              )}
             </div>
 
             <InvestigationLens label="INSPECT SCHEMATIC · 1.3X">
-              <div className="w-full aspect-[16/7] min-h-[240px] bg-black/80 rounded-xl border border-white/[0.06] p-6 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400">
+              <div className="w-full sm:aspect-[16/7] min-h-[240px] bg-black/80 rounded-xl border border-white/[0.06] p-4 sm:p-6 flex flex-col justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-mono text-neutral-400">
                   <span>INPUT: UNTRUSTED PROPOSAL</span>
                   <span className="text-white">BOUNDARY: DETERMINISTIC POLICY</span>
                   <span>OUTPUT: VERIFIED DELTA</span>
                 </div>
 
                 {/* Conceptual State Pipeline */}
-                <div className="grid grid-cols-4 gap-3 my-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 my-auto">
                   <div className="p-3.5 rounded-xl border border-white/10 bg-white/[0.03] text-center">
                     <div className="text-[10px] font-mono text-neutral-400">STAGE 01</div>
                     <div className="text-xs sm:text-sm font-semibold text-white mt-1">Planner Proposal</div>
@@ -152,7 +180,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] font-mono text-neutral-400 pt-2.5 border-t border-white/[0.06]">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] font-mono text-neutral-400 pt-2.5 border-t border-white/[0.06]">
                   <span>CONTRACT: P(Action | Policy) == 1.0</span>
                   <span>EVIDENCE: SENSOR-PROVEN GROUND TRUTH</span>
                 </div>
@@ -225,7 +253,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                     <span className="text-xs text-neutral-400 font-mono">LINKED PUBLICATION</span>
                     <button
                       type="button"
-                      onClick={() => onNavigateThread?.(thread.linkedEssayId!)}
+                      onClick={() => onNavigateEssay?.(thread.linkedEssayId!)}
                       className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white cursor-pointer"
                     >
                       Read Technical Note →

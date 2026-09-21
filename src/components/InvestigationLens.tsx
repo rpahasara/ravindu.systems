@@ -1,6 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ZoomIn } from 'lucide-react';
 
 interface InvestigationLensProps {
   children: React.ReactNode;
@@ -33,7 +32,6 @@ export const InvestigationLens: React.FC<InvestigationLensProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isMobile, setIsMobile] = useState(false);
-  const [mobileInspectOpen, setMobileInspectOpen] = useState(false);
 
   // Check if touch-primary device on mount
   React.useEffect(() => {
@@ -141,31 +139,8 @@ export const InvestigationLens: React.FC<InvestigationLensProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Mobile inspection pill hint & trigger */}
-      {isMobile && (
-        <div className="mt-3 flex items-center justify-between px-1">
-          <span className="text-[11px] font-mono text-neutral-400 flex items-center gap-1.5">
-            <ZoomIn size={12} className="text-neutral-400" />
-            Diagram available in high resolution
-          </span>
-          <button
-            type="button"
-            onClick={() => setMobileInspectOpen(!mobileInspectOpen)}
-            className="text-[11px] text-neutral-300 underline underline-offset-4 decoration-neutral-600 hover:text-white transition-colors"
-          >
-            {mobileInspectOpen ? 'Standard view' : 'Zoom 1.3x'}
-          </button>
-        </div>
-      )}
-
-      {/* Mobile expanded zoom state */}
-      {isMobile && mobileInspectOpen && (
-        <div className="mt-2 p-3 rounded-2xl border border-white/10 bg-neutral-950 overflow-x-auto">
-          <div style={{ transform: 'scale(1.25)', transformOrigin: 'top left' }} className="py-2">
-            {children}
-          </div>
-        </div>
-      )}
+      {/* On touch/coarse-pointer devices the hover magnifier is disabled entirely — only
+          the single base diagram above is shown (no duplicate/zoom surface). */}
     </div>
   );
 };
