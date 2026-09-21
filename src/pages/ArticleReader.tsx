@@ -1,0 +1,254 @@
+import React from 'react';
+import { ArrowLeft, Clock, Calendar, Shield, Share2, Check } from 'lucide-react';
+import { ESSAYS, RESEARCH_THREADS, EssayArticle, ResearchThread } from '../data/siteData';
+import { InvestigationLens } from '../components/InvestigationLens';
+
+interface ArticleReaderProps {
+  articleId?: string;
+  threadId?: string;
+  onBack: () => void;
+  onNavigateThread?: (threadId: string) => void;
+  onNavigateEssay?: (essayId: string) => void;
+}
+
+export const ArticleReader: React.FC<ArticleReaderProps> = ({
+  articleId,
+  threadId,
+  onBack,
+  onNavigateThread,
+}) => {
+  const [copied, setCopied] = React.useState(false);
+
+  // Find essay or thread
+  const essay: EssayArticle | undefined = ESSAYS.find((e) => e.id === articleId || e.slug === articleId);
+  const thread: ResearchThread | undefined = RESEARCH_THREADS.find((t) => t.id === threadId);
+
+  const isThread = !essay && !!thread;
+
+  const title = essay ? essay.title : thread ? thread.title : 'Technical Note';
+  const subtitle = essay ? essay.subtitle : thread ? thread.coreQuestion : '';
+  const status = essay ? essay.status : thread ? thread.status : 'Draft';
+  const readTime = essay ? essay.readTime : 'Research Brief';
+  const categoryBadge = essay?.categoryBadge || (thread ? `RESEARCH THREAD // ${thread.code}` : 'TECHNICAL PUBLICATION');
+
+  const handleShare = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div className="w-full min-h-screen bg-black text-white pt-32 sm:pt-36 md:pt-40 lg:pt-44 pb-24 sm:pb-32 px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+      <div className="max-w-4xl mx-auto">
+        {/* Navigation back button */}
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-6 mb-10">
+          <button
+            type="button"
+            onClick={onBack}
+            className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-neutral-400 hover:text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+            <span>Return to Overview</span>
+          </button>
+
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-neutral-300">
+              {categoryBadge}
+            </span>
+            <button
+              type="button"
+              onClick={handleShare}
+              title="Copy URL to clipboard"
+              className="p-1.5 rounded-lg border border-white/10 text-neutral-400 hover:text-white hover:border-white/20 transition-all cursor-pointer"
+            >
+              {copied ? <Check size={14} className="text-emerald-400" /> : <Share2 size={14} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Article Header: Dominant H1 for Title, category as metadata above */}
+        <header className="mb-12">
+          {/* Metadata line */}
+          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-neutral-400 mb-6">
+            <span className="flex items-center gap-1.5 text-neutral-300">
+              <Calendar size={13} className="text-neutral-500" />
+              {essay ? essay.date : thread?.dateUpdated}
+            </span>
+            <span>·</span>
+            <span className="flex items-center gap-1.5 text-neutral-300">
+              <Clock size={13} className="text-neutral-500" />
+              {readTime}
+            </span>
+            <span>·</span>
+            <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              {status}
+            </span>
+          </div>
+
+          {/* Actual Article Title as dominant H1 */}
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-bold tracking-tight text-white leading-[1.12]">
+            {title}
+          </h1>
+
+          {/* Subtitle */}
+          <p className="mt-5 text-base sm:text-lg md:text-xl text-neutral-300 leading-relaxed max-w-3xl font-normal">
+            {subtitle}
+          </p>
+
+          {/* Abstract / Scope Callout Card */}
+          {essay && (
+            <div className="mt-8 p-6 sm:p-7 rounded-2xl border border-white/10 bg-gradient-to-b from-[#121216] to-[#0a0a0d]">
+              <div className="flex items-center gap-2 text-[11px] font-mono tracking-wider text-neutral-400 uppercase mb-2.5">
+                <Shield size={13} className="text-white/70" />
+                <span>Abstract & Epistemic Scope</span>
+              </div>
+              <p className="text-sm sm:text-base text-neutral-300 leading-relaxed italic">
+                "{essay.abstract}"
+              </p>
+            </div>
+          )}
+        </header>
+
+        {/* Technical Architecture Graphic with Inspection Lens (widened container) */}
+        <div className="my-12 -mx-2 sm:-mx-6 lg:-mx-10">
+          <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#09090c]">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.06] text-[11px] font-mono text-neutral-400">
+              <span>FIG 1.0 // STRUCTURAL INVARIANT PROBE</span>
+              <span className="text-neutral-400">HOVER TO MAGNIFY SCHEMATIC</span>
+            </div>
+
+            <InvestigationLens label="INSPECT SCHEMATIC · 1.3X">
+              <div className="w-full aspect-[16/7] min-h-[240px] bg-black/80 rounded-xl border border-white/[0.06] p-6 flex flex-col justify-between">
+                <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400">
+                  <span>INPUT: UNTRUSTED PROPOSAL</span>
+                  <span className="text-white">BOUNDARY: DETERMINISTIC POLICY</span>
+                  <span>OUTPUT: VERIFIED DELTA</span>
+                </div>
+
+                {/* Conceptual State Pipeline */}
+                <div className="grid grid-cols-4 gap-3 my-auto">
+                  <div className="p-3.5 rounded-xl border border-white/10 bg-white/[0.03] text-center">
+                    <div className="text-[10px] font-mono text-neutral-400">STAGE 01</div>
+                    <div className="text-xs sm:text-sm font-semibold text-white mt-1">Planner Proposal</div>
+                    <div className="text-[9px] font-mono text-neutral-400 mt-1">Untrusted Tokens</div>
+                  </div>
+                  <div className="p-3.5 rounded-xl border border-white/20 bg-white/[0.06] text-center relative">
+                    <div className="text-[10px] font-mono text-neutral-300">STAGE 02</div>
+                    <div className="text-xs sm:text-sm font-semibold text-white mt-1">Policy Interceptor</div>
+                    <div className="text-[9px] font-mono text-emerald-400 mt-1">Deterministic Rules</div>
+                  </div>
+                  <div className="p-3.5 rounded-xl border border-white/10 bg-white/[0.03] text-center">
+                    <div className="text-[10px] font-mono text-neutral-400">STAGE 03</div>
+                    <div className="text-xs sm:text-sm font-semibold text-white mt-1">Sandboxed Runner</div>
+                    <div className="text-[9px] font-mono text-neutral-400 mt-1">Isolated OS Namespace</div>
+                  </div>
+                  <div className="p-3.5 rounded-xl border border-white/20 bg-white/[0.06] text-center">
+                    <div className="text-[10px] font-mono text-neutral-300">STAGE 04</div>
+                    <div className="text-xs sm:text-sm font-semibold text-white mt-1">Observer Verifier</div>
+                    <div className="text-[9px] font-mono text-emerald-400 mt-1">Delta Telemetry Probe</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[10px] font-mono text-neutral-400 pt-2.5 border-t border-white/[0.06]">
+                  <span>CONTRACT: P(Action | Policy) == 1.0</span>
+                  <span>EVIDENCE: SENSOR-PROVEN GROUND TRUTH</span>
+                </div>
+              </div>
+            </InvestigationLens>
+          </div>
+        </div>
+
+        {/* Essay Long-Form Text - Narrow comfortable reading measure (680–740px) */}
+        <div className="max-w-[720px] mx-auto">
+          <article className="text-neutral-300 text-[17px] sm:text-[18px] leading-[1.8] sm:leading-[1.85] space-y-6">
+            {essay ? (
+              <div className="space-y-6">
+                {essay.contentMarkdown.split('\n\n').map((paragraph, idx) => {
+                  if (paragraph.startsWith('### ')) {
+                    return (
+                      <h3
+                        key={idx}
+                        className="text-2xl sm:text-3xl font-bold text-white tracking-tight pt-8 pb-2 border-b border-white/[0.08]"
+                      >
+                        {paragraph.replace('### ', '')}
+                      </h3>
+                    );
+                  }
+                  if (paragraph.startsWith('```')) {
+                    return (
+                      <pre
+                        key={idx}
+                        className="p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] font-mono text-xs sm:text-sm text-neutral-300 overflow-x-auto my-6 leading-relaxed"
+                      >
+                        <code>{paragraph.replace(/```/g, '').trim()}</code>
+                      </pre>
+                    );
+                  }
+                  if (paragraph.startsWith('---')) {
+                    return <hr key={idx} className="border-white/10 my-10" />;
+                  }
+                  return (
+                    <p key={idx} className="leading-[1.8] sm:leading-[1.85] text-neutral-300">
+                      {paragraph.trim()}
+                    </p>
+                  );
+                })}
+              </div>
+            ) : thread ? (
+              <div className="space-y-8">
+                <div>
+                  <h3 className="text-2xl font-bold text-white tracking-tight pb-2 border-b border-white/[0.08]">
+                    Research Hypothesis
+                  </h3>
+                  <p className="text-neutral-300 leading-[1.8] mt-3">{thread.hypothesis}</p>
+                </div>
+
+                <div>
+                  <h3 className="text-2xl font-bold text-white tracking-tight pb-2 border-b border-white/[0.08]">
+                    Active Architectural Focus
+                  </h3>
+                  <p className="text-neutral-300 leading-[1.8] mt-3">{thread.description}</p>
+                </div>
+
+                <div className="p-6 rounded-2xl border border-white/15 bg-white/[0.03] my-8">
+                  <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 block mb-2">
+                    Verification Principle
+                  </span>
+                  <p className="text-base font-medium text-white leading-relaxed">{thread.verificationPrinciple}</p>
+                </div>
+
+                {thread.linkedEssayId && (
+                  <div className="pt-6 border-t border-white/10 flex items-center justify-between">
+                    <span className="text-xs text-neutral-400 font-mono">LINKED PUBLICATION</span>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateThread?.(thread.linkedEssayId!)}
+                      className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white cursor-pointer"
+                    >
+                      Read Technical Note →
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-neutral-400">Content loading...</p>
+            )}
+          </article>
+
+          {/* Author signoff footer */}
+          <div className="mt-16 pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono text-neutral-400">
+            <div>
+              <span className="text-white font-medium">RAVINDU PAHASARA</span> · INDEPENDENT R&D
+            </div>
+            <div>
+              <span>SYSTEMS LAB // SRI LANKA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
