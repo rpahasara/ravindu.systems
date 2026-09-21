@@ -18,7 +18,28 @@ interface WorkPageProps {
   onContactClick: () => void;
 }
 
+// Shared blueprint stage definitions — used by both the approved desktop 4-column
+// schematic and the responsive mobile/tablet sequential layout (identical content).
+const BLUEPRINT_STAGES = [
+  { n: '01', title: 'Declarative Spec', meta: 'GitOps Commit', accent: false },
+  { n: '02', title: 'Admission Control', meta: 'Cosign Signature', accent: true },
+  { n: '03', title: 'Canary Rollout', meta: 'Argo Progressive', accent: false },
+  { n: '04', title: 'Continuous Audit', meta: 'eBPF Telemetry', accent: true },
+] as const;
+
 export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactClick }) => {
+  // Touch / coarse-pointer devices: the hover magnifier and its instruction are
+  // desktop-only, so suppress the "HOVER TO MAGNIFY" hint on such devices.
+  const [isCoarsePointer, setIsCoarsePointer] = React.useState(false);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(pointer: coarse)');
+    const update = () => setIsCoarsePointer(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
+
   const engineeringAreas = [
     {
       title: 'Cloud & Platform Engineering',
@@ -184,13 +205,16 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                 {/* Architecture Schematic with Investigation Lens */}
                 <div className="my-8">
                   <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#09090c]">
-                    <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.06] text-[11px] font-mono text-neutral-400">
+                    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.06] text-[11px] font-mono text-neutral-400">
                       <span>ARCHITECTURE BLUEPRINT // {study.code}</span>
-                      <span className="text-neutral-400">HOVER TO MAGNIFY BLUEPRINT</span>
+                      {!isCoarsePointer && (
+                        <span className="hidden lg:inline text-neutral-400">HOVER TO MAGNIFY BLUEPRINT</span>
+                      )}
                     </div>
 
                     <InvestigationLens label="INSPECT BLUEPRINT · 1.3X">
-                      <div className="w-full aspect-[16/6] min-h-[220px] bg-black/80 rounded-xl border border-white/[0.06] p-6 flex flex-col justify-between">
+                      {/* Desktop (>=1024px) — approved 4-column schematic, unchanged */}
+                      <div className="hidden lg:flex w-full aspect-[16/6] min-h-[220px] bg-black/80 rounded-xl border border-white/[0.06] p-6 flex-col justify-between">
                         <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400">
                           <span>INGRESS GATEWAY</span>
                           <span className="text-white">DEPLOYMENT RECONCILIATION BUS</span>
@@ -222,6 +246,77 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                         </div>
 
                         <div className="flex items-center justify-between text-[10px] font-mono text-neutral-400 pt-2 border-t border-white/[0.06]">
+                          <span>INFRASTRUCTURE SPECIFICATION: RECONCILED</span>
+                          <span>VERIFIED BOUNDARY ENFORCEMENT</span>
+                        </div>
+                      </div>
+
+                      {/* Mobile / tablet (<1024px) — content-driven height, sequential flow */}
+                      <div className="lg:hidden w-full bg-black/80 rounded-xl border border-white/[0.06] p-4 sm:p-5 flex flex-col gap-4">
+                        {/* Architecture context: input → control plane → observability */}
+                        <div className="flex flex-col items-center text-center gap-2">
+                          <div>
+                            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">INPUT</div>
+                            <div className="text-sm font-medium text-white mt-0.5">Ingress Gateway</div>
+                          </div>
+                          <div className="h-4 w-px bg-gradient-to-b from-white/25 to-white/5" aria-hidden="true" />
+                          <div>
+                            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">CONTROL PLANE</div>
+                            <div className="text-sm font-medium text-white mt-0.5">Deployment Reconciliation Bus</div>
+                          </div>
+                          <div className="h-4 w-px bg-gradient-to-b from-white/25 to-white/5" aria-hidden="true" />
+                          <div>
+                            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">OBSERVABILITY</div>
+                            <div className="text-sm font-medium text-white mt-0.5">Observability Emitter</div>
+                          </div>
+                        </div>
+
+                        {/* Stage sequence — single column with connectors below 640px */}
+                        <div className="flex flex-col sm:hidden">
+                          {BLUEPRINT_STAGES.map((s, i) => (
+                            <React.Fragment key={s.n}>
+                              <div
+                                className={`p-3.5 rounded-lg border text-center ${
+                                  s.accent ? 'border-white/20 bg-white/[0.06]' : 'border-white/10 bg-white/[0.02]'
+                                }`}
+                              >
+                                <div className={`text-[10px] font-mono ${s.accent ? 'text-neutral-300' : 'text-neutral-400'}`}>
+                                  STAGE {s.n}
+                                </div>
+                                <div className="text-sm font-medium text-white mt-1">{s.title}</div>
+                                <div className={`text-[10px] font-mono mt-1 ${s.accent ? 'text-emerald-400' : 'text-neutral-400'}`}>
+                                  {s.meta}
+                                </div>
+                              </div>
+                              {i < BLUEPRINT_STAGES.length - 1 && (
+                                <div className="mx-auto h-4 w-px bg-gradient-to-b from-white/25 to-white/5" aria-hidden="true" />
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+
+                        {/* Stage sequence — 2×2 grid between 640px and 1023px */}
+                        <div className="hidden sm:grid grid-cols-2 gap-3">
+                          {BLUEPRINT_STAGES.map((s) => (
+                            <div
+                              key={s.n}
+                              className={`p-3.5 rounded-lg border text-center ${
+                                s.accent ? 'border-white/20 bg-white/[0.06]' : 'border-white/10 bg-white/[0.02]'
+                              }`}
+                            >
+                              <div className={`text-[10px] font-mono ${s.accent ? 'text-neutral-300' : 'text-neutral-400'}`}>
+                                STAGE {s.n}
+                              </div>
+                              <div className="text-sm font-medium text-white mt-1">{s.title}</div>
+                              <div className={`text-[10px] font-mono mt-1 ${s.accent ? 'text-emerald-400' : 'text-neutral-400'}`}>
+                                {s.meta}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Bottom specification metadata — stacked, wraps cleanly */}
+                        <div className="flex flex-col gap-1 pt-3 border-t border-white/[0.06] text-[10px] font-mono text-neutral-400">
                           <span>INFRASTRUCTURE SPECIFICATION: RECONCILED</span>
                           <span>VERIFIED BOUNDARY ENFORCEMENT</span>
                         </div>
