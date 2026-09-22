@@ -1,8 +1,109 @@
 import React from 'react';
-import { ArrowLeft, Clock, Calendar, Shield, Share2, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowDown, Clock, Calendar, Shield, Share2, Check } from 'lucide-react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import { ESSAYS, RESEARCH_THREADS, EssayArticle, ResearchThread } from '../data/siteData';
 import { InvestigationLens } from '../components/InvestigationLens';
+
+// Restrained flow connector: a downward arrow when the figure stacks (mobile),
+// a rightward arrow when it runs horizontally (desktop). Purely decorative.
+const FlowArrow: React.FC = () => (
+  <div className="flex items-center justify-center shrink-0" aria-hidden="true">
+    <ArrowDown size={16} className="lg:hidden text-white/30" />
+    <ArrowRight size={16} className="hidden lg:block text-white/30" />
+  </div>
+);
+
+const AUTHORITY_NODES = [
+  { step: 'STEP 01', title: 'PLANNER', desc: 'proposes action + expected delta' },
+  { step: 'STEP 02', title: 'POLICY', desc: 'validates privileges & invariants' },
+  { step: 'STEP 03', title: 'RUNNER', desc: 'executes primitive I/O in sandbox' },
+  { step: 'STEP 04', title: 'VERIFIER', desc: 'independent probe tests target state' },
+];
+
+// FIG 2.0 — Authority separation flow (replaces the conceptual ASCII pipeline)
+const AuthoritySeparationFigure: React.FC = () => (
+  <figure className="my-2">
+    <figcaption className="text-[11px] font-mono text-neutral-400 tracking-wider pb-3">
+      FIG 2.0 // AUTHORITY SEPARATION
+    </figcaption>
+    <div className="rounded-2xl border border-white/10 bg-[#09090c] p-4 sm:p-6">
+      <div className="flex flex-col lg:flex-row lg:items-stretch gap-3 lg:gap-2">
+        {AUTHORITY_NODES.map((n, i) => (
+          <React.Fragment key={n.title}>
+            <div className="flex-1 rounded-xl border border-white/12 bg-white/[0.02] p-4">
+              <div className="text-[10px] font-mono text-neutral-500">{n.step}</div>
+              <div className="text-sm font-semibold text-white tracking-tight mt-1">{n.title}</div>
+              <div className="text-[11px] sm:text-xs text-neutral-400 leading-relaxed mt-1">{n.desc}</div>
+            </div>
+            {i < AUTHORITY_NODES.length - 1 && <FlowArrow />}
+          </React.Fragment>
+        ))}
+      </div>
+      <div className="mt-4 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] font-mono">
+        <div className="text-neutral-400">
+          <span className="text-neutral-500">CONTRACT:</span> P(Action | Policy) == 1.0
+        </div>
+        <div className="text-neutral-400">
+          <span className="text-emerald-400">EVIDENCE:</span> Sensor-proven ground truth
+        </div>
+      </div>
+    </div>
+  </figure>
+);
+
+const EPISTEMIC_LANES = [
+  {
+    label: 'OBSERVATION',
+    source: 'Raw Dialogue Trace',
+    gate: 'Epistemic Filter',
+    state: 'Untrusted Observation',
+    stateAccent: false,
+  },
+  {
+    label: 'GROUND TRUTH',
+    source: 'Tool Mutation I/O',
+    gate: 'Independent Observer',
+    state: 'Signed Fact',
+    stateAccent: true,
+  },
+  {
+    label: 'INFERENCE',
+    source: 'Model Synthesis',
+    gate: 'Decay & Drift Guard',
+    state: 'Hypothesis',
+    stateAccent: false,
+  },
+];
+
+const EpistemicCell: React.FC<{ tag: string; text: string; accent?: boolean }> = ({ tag, text, accent }) => (
+  <div className="flex-1 rounded-xl border border-white/12 bg-white/[0.02] p-3.5">
+    <div className="text-[9px] font-mono uppercase tracking-wider text-neutral-500">{tag}</div>
+    <div className={`text-xs sm:text-sm font-medium mt-1 ${accent ? 'text-emerald-400' : 'text-white'}`}>{text}</div>
+  </div>
+);
+
+// FIG 3.0 — Epistemic classification (replaces the conceptual ASCII lanes)
+const EpistemicClassificationFigure: React.FC = () => (
+  <figure className="my-2">
+    <figcaption className="text-[11px] font-mono text-neutral-400 tracking-wider pb-3">
+      FIG 3.0 // EPISTEMIC CLASSIFICATION
+    </figcaption>
+    <div className="rounded-2xl border border-white/10 bg-[#09090c] p-4 sm:p-6 flex flex-col gap-5">
+      {EPISTEMIC_LANES.map((lane) => (
+        <div key={lane.label}>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 mb-2">{lane.label}</div>
+          <div className="flex flex-col sm:flex-row sm:items-stretch gap-2">
+            <EpistemicCell tag="Source" text={lane.source} />
+            <FlowArrow />
+            <EpistemicCell tag="Gate" text={lane.gate} />
+            <FlowArrow />
+            <EpistemicCell tag="State" text={lane.state} accent={lane.stateAccent} />
+          </div>
+        </div>
+      ))}
+    </div>
+  </figure>
+);
 
 // Semantic Markdown → article typography. react-markdown renders no raw HTML by
 // default, so this is XSS-safe. Each element reuses the approved reading styles.
@@ -46,17 +147,27 @@ const markdownComponents: Components = {
     <ul className="list-disc pl-5 space-y-3 marker:text-neutral-500">{children}</ul>
   ),
   ol: ({ children }) => (
-    <ol className="list-decimal pl-5 space-y-3 marker:text-neutral-500">{children}</ol>
+    <ol className="list-decimal pl-5 space-y-6 marker:text-neutral-500 marker:font-mono">{children}</ol>
   ),
   li: ({ children }) => (
     <li className="text-neutral-300 leading-[1.75] pl-1.5">{children}</li>
   ),
   hr: () => <hr className="border-white/10 my-10" />,
-  pre: ({ children }) => (
-    <pre className="p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] font-mono text-xs sm:text-sm text-neutral-300 overflow-x-auto my-6 leading-relaxed">
-      {children}
-    </pre>
-  ),
+  pre: ({ children }) => {
+    // Conceptual research-flow fences (```authority-flow / ```epistemic-flow) are
+    // rendered as native responsive figures. Genuine code fences stay as code.
+    const child = React.Children.toArray(children)[0] as
+      | React.ReactElement<{ className?: string }>
+      | undefined;
+    const cls = child?.props?.className || '';
+    if (cls.includes('language-authority-flow')) return <AuthoritySeparationFigure />;
+    if (cls.includes('language-epistemic-flow')) return <EpistemicClassificationFigure />;
+    return (
+      <pre className="p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] font-mono text-xs sm:text-sm text-neutral-300 overflow-x-auto my-6 leading-relaxed">
+        {children}
+      </pre>
+    );
+  },
   code: ({ children }) => {
     const isBlock = String(children).includes('\n');
     return isBlock ? (
