@@ -37,7 +37,7 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onContact }) => {
           className="w-full h-full object-cover object-center"
         >
           <source
-            src="https://res.cloudinary.com/nlcvj5nx/video/upload/v1789579273/56678-480637377.mp4"
+            src="https://res.cloudinary.com/nlcvj5nx/video/upload/v1790074007/56678-480637377_3.mp4"
             type="video/mp4"
           />
         </video>
