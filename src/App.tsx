@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
@@ -12,17 +12,52 @@ import { FeatureBanner } from './components/FeatureBanner';
 import { Approach } from './components/Approach';
 import { CurrentLabState } from './components/CurrentLabState';
 import { Footer } from './components/Footer';
-
-import { ResearchPage } from './pages/ResearchPage';
-import { WorkPage } from './pages/WorkPage';
-import { WritingPage } from './pages/WritingPage';
-import { AboutPage } from './pages/AboutPage';
-import { ArticleReader } from './pages/ArticleReader';
-import { ContactPage } from './pages/ContactPage';
 import { toPath, type PageView } from './lib/routes';
 import { applyRouteMeta } from './lib/seo';
 
 export type { PageView };
+
+// Non-home routes are code-split: their JS (and route-only deps like react-markdown,
+// which is used exclusively by ArticleReader) load on demand instead of shipping in the
+// homepage entry bundle. The home shell (above) stays eager so the landing page has no
+// loading flash. Each page is a named export, so we adapt it to a default for React.lazy.
+const ResearchPage = lazy(() =>
+  import('./pages/ResearchPage').then((m) => ({ default: m.ResearchPage })),
+);
+const WorkPage = lazy(() => import('./pages/WorkPage').then((m) => ({ default: m.WorkPage })));
+const WritingPage = lazy(() =>
+  import('./pages/WritingPage').then((m) => ({ default: m.WritingPage })),
+);
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const ArticleReader = lazy(() =>
+  import('./pages/ArticleReader').then((m) => ({ default: m.ArticleReader })),
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+
+// Prefetch helpers: warm a route's chunk on clear intent (hover/focus/menu open) so
+// navigation feels instant, without eagerly loading anything on the homepage.
+const routeLoaders: Partial<Record<PageView, () => Promise<unknown>>> = {
+  research: () => import('./pages/ResearchPage'),
+  work: () => import('./pages/WorkPage'),
+  writing: () => import('./pages/WritingPage'),
+  about: () => import('./pages/AboutPage'),
+  contact: () => import('./pages/ContactPage'),
+  article: () => import('./pages/ArticleReader'),
+  thread: () => import('./pages/ArticleReader'),
+};
+export const prefetchRoute = (page: PageView): void => {
+  routeLoaders[page]?.().catch(() => {
+    /* prefetch is best-effort; the real navigation import handles any error */
+  });
+};
+
+// Restrained Suspense fallback: a stable full-viewport black canvas matching the site
+// background, so an instant chunk load shows no flash and a slow one shows no noise.
+const RouteFallback: React.FC = () => (
+  <div className="min-h-screen w-full bg-black" aria-hidden="true" />
+);
 
 interface RouteState {
   page: PageView;
@@ -148,7 +183,11 @@ export default function App() {
       </a>
 
       {/* Shared Global Floating Glass Navigation */}
-      <Navbar currentPage={currentPage} onNavigate={handleNavClick} />
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={handleNavClick}
+        onPrefetch={(key) => prefetchRoute(key as PageView)}
+      />
 
       {/* Single main landmark wrapping the active route's content */}
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
@@ -178,6 +217,8 @@ export default function App() {
         </>
       )}
 
+      {/* Code-split routes: only the active one's chunk loads, on demand */}
+      <Suspense fallback={<RouteFallback />}>
       {currentPage === 'research' && (
         <ResearchPage
           onNavigateThread={(threadId) => navigateTo('thread', threadId)}
@@ -228,6 +269,7 @@ export default function App() {
           onNavigateEssay={(essayId) => navigateTo('article', essayId)}
         />
       )}
+      </Suspense>
       </main>
 
       {/* Shared Global Approved Footer across all pages */}

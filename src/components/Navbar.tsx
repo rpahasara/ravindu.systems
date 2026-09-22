@@ -6,9 +6,11 @@ import { FoxLogo } from './FoxLogo';
 interface NavbarProps {
   currentPage?: string;
   onNavigate?: (section: string) => void;
+  // Optional: warm a route's code-split chunk on hover/focus (best-effort prefetch).
+  onPrefetch?: (routeKey: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate }) => {
+export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate, onPrefetch }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
 
@@ -102,6 +104,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
                     e.preventDefault();
                     onNavigate?.(link.name);
                   }}
+                  onMouseEnter={() => onPrefetch?.(link.key)}
+                  onFocus={() => onPrefetch?.(link.key)}
                   className={`inline-flex items-center text-sm font-normal tracking-wide transition-colors duration-200 leading-none ${
                     isActive ? 'text-white font-medium' : 'text-neutral-300 hover:text-white'
                   }`}
@@ -119,6 +123,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
                 e.preventDefault();
                 onNavigate?.('Contact');
               }}
+              onMouseEnter={() => onPrefetch?.('contact')}
+              onFocus={() => onPrefetch?.('contact')}
               className="glass-pill-btn text-white text-sm font-normal px-5 py-2 rounded-xl transition-all duration-200 cursor-pointer active:scale-95 leading-none inline-flex items-center justify-center"
             >
               Contact
@@ -143,7 +149,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
               id="mobile-menu-toggle"
               ref={menuToggleRef}
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={() => {
+                const next = !mobileMenuOpen;
+                setMobileMenuOpen(next);
+                // Opening the menu is clear navigation intent: warm the route chunks.
+                if (next) navLinks.forEach((l) => onPrefetch?.(l.key));
+              }}
               className="p-1 text-neutral-300 hover:text-white transition-colors"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
