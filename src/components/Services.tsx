@@ -254,7 +254,7 @@ export const Services: React.FC<ServicesProps> = ({ onNavigate }) => {
             Researching what comes next.
           </h2>
           <p className="mt-4 text-neutral-400 text-sm sm:text-base font-normal max-w-lg leading-relaxed">
-            My work spans advanced AI-systems research, cloud/platform engineering, and security.
+            My work spans AI-systems research, cloud and platform engineering, and security.
           </p>
         </div>
 

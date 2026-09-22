@@ -240,7 +240,7 @@ export const WritingPage: React.FC<WritingPageProps> = ({
               Connecting Writing to Active Research
             </h2>
             <p className="mt-2 text-sm text-neutral-300 max-w-xl">
-              Every essay originates from architectural inquiry in the lab. Technical arguments are grounded in live systems design.
+              Every essay starts from a problem in the lab and stays close to live systems design.
             </p>
           </div>
 

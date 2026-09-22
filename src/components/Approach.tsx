@@ -32,7 +32,7 @@ export const Approach: React.FC = () => {
             Question. Build. Verify.
           </h2>
           <p className="mt-3.5 text-neutral-400 text-sm sm:text-base font-normal max-w-lg leading-relaxed">
-            Grounding complex systems in first principles, measurable reality, and rigorous verification.
+            Grounding systems in first principles, measurable reality, and verification.
           </p>
         </div>
 

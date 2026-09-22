@@ -16,11 +16,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({
   const convictions = [
     {
       title: 'Continuity over novelty.',
-      text: 'The AI landscape constantly chases ephemeral benchmark spikes and synthetic demo novelties. Durable value is created by solving the hard structural problems: state persistence, deterministic governance, and cognitive coherence across time.',
+      text: 'The AI field chases benchmark spikes and demo novelties. Durable systems come from solving the hard structural problems: state persistence, deterministic governance, and coherence across time.',
     },
     {
       title: 'Architecture over prompt engineering.',
-      text: 'You cannot coax reliability out of an inherently probabilistic model through clever wording alone. True safety, security, and predictability require out-of-band kernel architectures, least-privilege tokens, and formal runtime isolation.',
+      text: 'You cannot coax reliability out of an inherently probabilistic model through clever wording alone. Safety, security, and predictability require out-of-band kernel architectures, least-privilege tokens, and formal runtime isolation.',
     },
     {
       title: 'Verification over assumption.',
@@ -28,7 +28,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
     },
     {
       title: 'Autonomy requires boundaries.',
-      text: 'Intelligence is generative, but authority must be strictly bounded. A system without hard constraints is a hazard; a system with explicit, earned permissions can be trusted with mission-critical responsibilities.',
+      text: 'Intelligence is generative, but authority must be bounded. A system without hard constraints is a hazard; a system with explicit, earned permissions can be trusted with production responsibilities.',
     },
   ];
 
@@ -113,7 +113,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             transition={{ duration: 0.7, delay: 0.2 }}
             className="mt-6 text-base sm:text-lg md:text-xl text-neutral-300 font-normal leading-relaxed max-w-2xl"
           >
-            Independent AI Systems Researcher & Platform Engineer. Working at the intersection of cognitive continuity, deterministic governance, and high-reliability cloud systems.
+            Independent AI Systems Researcher & Platform Engineer. I work across cognitive continuity, deterministic governance, and high-reliability cloud systems.
           </motion.p>
         </div>
       </section>
@@ -129,7 +129,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               Dual Practice Focus
             </h2>
             <p className="mt-2 text-sm text-neutral-300 max-w-xl">
-              A deliberate allocation bridging theoretical autonomous systems research with production platform engineering.
+              A deliberate split between autonomous systems research and production platform engineering.
             </p>
           </div>
 
@@ -234,7 +234,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               Guiding Convictions
             </h2>
             <p className="mt-2 text-sm text-neutral-300 max-w-xl">
-              Foundational axioms governing how we approach autonomous software and platform design.
+              The axioms behind how I approach autonomous software and platform design.
             </p>
           </div>
 
@@ -352,7 +352,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               Let’s talk about systems.
             </h2>
             <p className="mt-3 text-xs sm:text-sm md:text-base text-neutral-300 max-w-xl leading-relaxed font-normal">
-              Open to high-impact research collaborations, platform architecture consultations, and technical inquiries regarding persistent autonomous systems.
+              Open to research collaborations, platform architecture consultations, and technical questions about persistent autonomous systems.
             </p>
             <div className="mt-5 flex items-center justify-center gap-3">
               <button

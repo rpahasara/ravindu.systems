@@ -141,7 +141,7 @@ export const RESEARCH_AREAS: ResearchArea[] = [
     title: 'Relationship & Boundaries',
     tagline: 'Long-term collaborative equilibrium without artificial emotional dependency.',
     description:
-      'Designing human-agent interface contracts that preserve deep situational context across months of collaboration while deliberately rejecting sycophancy, emotional mirroring, and dependency loops.',
+      'Designing human-agent interface contracts that preserve situational context across months of collaboration while rejecting sycophancy, emotional mirroring, and dependency loops.',
     coreQuestion: 'How to maintain collaborative trust while consistently enforcing agent fallibility boundaries?',
     status: 'Exploratory',
     invariantPrinciple: 'Epistemic Humility. Clear fallibility contracts over deceptive alignment.',
@@ -292,7 +292,7 @@ export const OPEN_QUESTIONS: OpenQuestion[] = [
       'Persistent continuity must be built on epistemic precision, shared technical context, and mutual accountability, not emotional simulation.',
     currentStanceP2:
       'Systems should actively remind collaborators of system boundaries, probabilistic limitations, and verified fallibility.',
-    activeChallenge: 'Maintaining seamless conversational rapport while strictly barring deceptive affective simulation.',
+    activeChallenge: 'Maintaining conversational rapport while barring deceptive affective simulation.',
   },
 ];
 
@@ -484,7 +484,7 @@ A persistent agent that remembers everything soon becomes paralyzed by noise. Co
 
 Effective persistence requires disciplined forgetting. We model decay mathematically, reducing the retrieval weight of unreinforced observations over time while keeping core system invariants pinned. If a memory node is not referenced by verified execution outcomes within its decay half-life, it gracefully recedes into cold archival storage.
 
-Memory is not a database of records. It is a dynamic filter designed to preserve continuity while ruthlessly pruning hallucination.
+Memory is not a database of records. It is a dynamic filter that preserves continuity while pruning hallucination.
     `,
   },
   {
@@ -551,7 +551,7 @@ Without independent verification, autonomy is merely accelerated randomness.
 
 Much of current AI engineering treats the model as the agent. The system prompt is crafted to coax a specific persona out of a specific weight distribution; the tools are hardcoded around particular token output quirks; the memory is formatted to fit idiosyncratic context limits.
 
-This creates fragile systems. When the foundational provider deprecates that model version, adjusts its system steerability, or alters its quantization strategy, the agent’s personality shifts, its reflexes fail, and its operational integrity fractures.
+This makes those systems fragile. When the foundational provider deprecates that model version, adjusts its steerability, or alters its quantization strategy, the agent’s personality shifts and its reflexes fail.
 
 If we are serious about building persistent intelligence, we must design systems whose continuity survives the total replacement of their underlying reasoning engine.
 

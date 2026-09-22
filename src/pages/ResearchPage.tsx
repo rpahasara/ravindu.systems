@@ -333,7 +333,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
               Current Open Questions
             </h2>
             <p className="mt-2 text-sm text-neutral-300 max-w-2xl">
-              Fundamental architectural questions under active inquiry. We prioritize rigorous boundary definitions over speculative hype.
+              Architectural questions under active inquiry. I prioritize clear boundary definitions over speculative hype.
             </p>
           </div>
 

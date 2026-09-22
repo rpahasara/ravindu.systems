@@ -112,7 +112,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Bottom copyright & tagline */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-4 border-t border-white/[0.04] text-[11px] sm:text-xs text-neutral-500">
           <span>© 2026 Ravindu Pahasara. All rights reserved.</span>
-          <span>Engineered with care. Built for clarity, continuity, and resilience.</span>
+          <span>Built for clarity and long-term reliability.</span>
         </div>
       </div>
     </footer>

@@ -43,7 +43,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
   const engineeringAreas = [
     {
       title: 'Cloud & Platform Engineering',
-      desc: 'Declarative GitOps topologies, multi-region Kubernetes clusters, and automated self-healing primitives built for continuous resilience.',
+      desc: 'Declarative GitOps topologies, multi-region Kubernetes clusters, and automated self-healing primitives.',
       icon: Server,
     },
     {
@@ -53,7 +53,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
     },
     {
       title: 'Reliability & Observability',
-      desc: 'eBPF kernel telemetry, distributed tracing, automated load-shedding, and proactive circuit-breaking before user-facing failure occurs.',
+      desc: 'eBPF kernel telemetry, distributed tracing, automated load-shedding, and circuit-breaking before user-facing failure occurs.',
       icon: Activity,
     },
     {
@@ -68,7 +68,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
     },
     {
       title: 'MLOps & Inference Systems',
-      desc: 'High-throughput inference proxy gateways, persistent state backplanes, and hardened sandbox execution runtimes for autonomous models.',
+      desc: 'Inference proxy gateways, persistent state backplanes, and sandboxed execution runtimes for autonomous models.',
       icon: Cpu,
     },
   ];
@@ -139,7 +139,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
             transition={{ duration: 0.7, delay: 0.2 }}
             className="mt-6 text-base sm:text-lg md:text-xl text-neutral-300 font-normal leading-relaxed max-w-2xl"
           >
-            Cloud, DevSecOps, platform engineering, reliability, automation, and AI-enabled infrastructure built with zero-trust rigor and deterministic guarantees.
+            Cloud, DevSecOps, platform engineering, reliability, automation, and AI-enabled infrastructure, built with zero-trust defaults.
           </motion.p>
         </div>
       </section>
