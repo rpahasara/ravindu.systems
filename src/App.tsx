@@ -20,6 +20,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ArticleReader } from './pages/ArticleReader';
 import { ContactPage } from './pages/ContactPage';
 import { toPath, type PageView } from './lib/routes';
+import { applyRouteMeta } from './lib/seo';
 
 export type { PageView };
 
@@ -124,6 +125,12 @@ export default function App() {
       navigateTo('contact');
     }
   };
+
+  // Keep document title, description, canonical, Open Graph/Twitter, and robots in
+  // sync with the active route (client-side; see lib/seo.ts for crawler caveats).
+  useEffect(() => {
+    applyRouteMeta(route);
+  }, [route]);
 
   const currentPage = route.page;
   const selectedArticleId = route.articleId ?? null;

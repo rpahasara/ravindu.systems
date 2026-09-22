@@ -3,12 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ravindu Pahasara · Engineering Systems & Persistent Intelligence</title>
-    <meta name="description" content="DevOps / DevSecOps / Cloud Engineer · Independent R&D in persistent and governed AI systems." />
-    <meta property="og:title" content="Ravindu Pahasara · Engineering Systems & Persistent Intelligence" />
-    <meta property="og:description" content="DevOps / DevSecOps / Cloud Engineer · Independent R&D in persistent and governed AI systems." />
+
+    <!-- Primary metadata (static baseline visible to non-JS social crawlers). The SPA
+         serves this index.html for every path, so this is the homepage preview; per-route
+         title/description/OG are applied client-side after hydration (see src/lib/seo.ts). -->
+    <title>Ravindu Pahasara | Engineering Systems & Persistent Intelligence</title>
+    <meta name="description" content="DevOps, DevSecOps, and cloud engineering alongside independent R&D in persistent and governed AI systems." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://ravindu.systems/" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ravindu Pahasara" />
+    <meta property="og:title" content="Ravindu Pahasara | Engineering Systems & Persistent Intelligence" />
+    <meta property="og:description" content="DevOps, DevSecOps, and cloud engineering alongside independent R&D in persistent and governed AI systems." />
+    <meta property="og:url" content="https://ravindu.systems/" />
+    <meta property="og:image" content="https://ravindu.systems/fox_logo.png" />
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ravindu Pahasara | Engineering Systems & Persistent Intelligence" />
+    <meta name="twitter:description" content="DevOps, DevSecOps, and cloud engineering alongside independent R&D in persistent and governed AI systems." />
+    <meta name="twitter:image" content="https://ravindu.systems/fox_logo.png" />
+
+    <!-- Structured data: Person (facts already public on this site) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Ravindu Pahasara",
+        "url": "https://ravindu.systems",
+        "jobTitle": "DevOps / DevSecOps / Cloud Engineer",
+        "description": "DevOps, DevSecOps, and cloud engineering alongside independent R&D in persistent and governed AI systems.",
+        "sameAs": [
+          "https://github.com/rpahasara",
+          "https://www.linkedin.com/in/rpn8/"
+        ]
+      }
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
