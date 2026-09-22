@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 
 // Imported generated 3D visual assets and video loops (preserved as temporary placeholders)
-import persistentAiGif from '../assets/images/persistent_ai_loop.gif';
+import persistentAiVideo from '../assets/videos/persistent_ai_loop.mp4';
 import devSecOpsVideo from '../assets/videos/devsecops_loop.mp4';
 
 interface DisciplineItem {
@@ -22,6 +22,9 @@ interface DisciplineItem {
   unframed?: boolean;
   isPrimaryResearch?: boolean;
   blend?: 'screen' | 'lighten';
+  // Square source that should be contained (not cropped) on >=sm, matching the
+  // original object-contain treatment of card 01's media.
+  containMedia?: boolean;
 }
 
 // Large, edge-only feather so the media dissolves into the glass instead of ending
@@ -38,8 +41,10 @@ const disciplines: DisciplineItem[] = [
     description: 'Research into memory, identity, governance, verification, continuity, and long-term AI behavior.',
     targetPage: 'research',
     href: '/research',
-    image: 'https://res.cloudinary.com/nlcvj5nx/image/upload/v1789720560/DiegoNMrt_pindown.io_1789720500.gif',
-    fallbackImage: persistentAiGif,
+    // Optimized local MP4 loop (replaces the ~2 MB animated GIF; same 500x500 visual,
+    // contained not cropped, screen-blended into the glass — see containMedia below).
+    video: persistentAiVideo,
+    containMedia: true,
     alt: 'Persistent AI systems dynamic visual loop',
     unframed: true,
     isPrimaryResearch: true,
@@ -172,7 +177,7 @@ const DisciplineCard: React.FC<DisciplineCardProps> = ({ item, index, onNavigate
                   maskImage: MEDIA_MASK,
                   WebkitMaskImage: MEDIA_MASK,
                 }}
-                className="relative z-[1] w-full h-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:contrast-[1.03] group-hover:brightness-[1.05] select-none pointer-events-none"
+                className={`relative z-[1] w-full h-full object-cover ${item.containMedia ? 'sm:object-contain' : ''} transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:contrast-[1.03] group-hover:brightness-[1.05] select-none pointer-events-none`}
               >
                 <source src={item.video} type="video/mp4" />
                 {item.fallbackVideo && <source src={item.fallbackVideo} type="video/mp4" />}
