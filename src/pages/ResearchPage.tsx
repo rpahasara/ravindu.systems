@@ -426,7 +426,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
               Research Method & The Four-Pillar Principle
             </h2>
             <p className="mt-2 text-sm text-neutral-300 max-w-2xl">
-              We operate under an explicit separation of authority: reasoning proposes, policy governs, connectors execute, and external sensors prove.
+              The architecture separates authority explicitly: reasoning proposes, policy governs, connectors execute, and external sensors prove.
             </p>
           </div>
 

@@ -261,7 +261,7 @@ export const OPEN_QUESTIONS: OpenQuestion[] = [
     contextP2:
       'Prompt-level constraints fail under jailbreaks or multi-turn conversational drift because prompt self-policing is fundamentally non-deterministic.',
     currentStanceP1:
-      'Reasoning generates proposals; deterministic policy dictates authorization. We enforce the structural rule: Planner proposes. Policy governs. Connectors perform I/O. Verifier proves.',
+      'Reasoning generates proposals; deterministic policy dictates authorization. The architecture enforces a structural rule: Planner proposes. Policy governs. Connectors perform I/O. Verifier proves.',
     currentStanceP2:
       'A probabilistic model must never hold ambient execution credentials or root access to underlying infrastructure.',
     activeChallenge: 'Preventing semantic bypass attacks where chained actions individually pass policy while collectively violating safety.',
