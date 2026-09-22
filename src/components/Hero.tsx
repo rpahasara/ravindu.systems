@@ -1,6 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, Check, Sparkles, X } from 'lucide-react';
+import React, { useRef, useEffect } from 'react';
+import { motion } from 'motion/react';
 
 interface HeroProps {
   onExplore?: () => void;
@@ -8,8 +7,6 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onExplore, onContact }) => {
-  const [modalType, setModalType] = useState<'work' | 'contact' | null>(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -19,12 +16,6 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onContact }) => {
       });
     }
   }, []);
-
-  const handleCopyEmail = () => {
-    navigator.clipboard?.writeText('hello@form.studio');
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
-  };
 
   return (
     <main
@@ -141,119 +132,6 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onContact }) => {
           </motion.div>
         </div>
       </div>
-
-      {/* Interactive Details Modal */}
-      <AnimatePresence>
-        {modalType && (
-          <div
-            id="interactive-modal-overlay"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
-            onClick={() => setModalType(null)}
-          >
-            <motion.div
-              id="interactive-modal-card"
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg glass-nav rounded-2xl p-6 sm:p-8 text-left border border-white/15 shadow-2xl"
-            >
-              {/* Close Button */}
-              <button
-                id="modal-close-button"
-                onClick={() => setModalType(null)}
-                className="absolute top-5 right-5 p-1 text-neutral-400 hover:text-white transition-colors"
-                aria-label="Close"
-              >
-                <X size={18} />
-              </button>
-
-              {modalType === 'work' ? (
-                <div>
-                  <div className="flex items-center gap-2 text-white font-medium text-lg">
-                    <Sparkles size={18} className="text-neutral-300" />
-                    Areas of Investigation & Systems
-                  </div>
-                  <p className="mt-2 text-neutral-400 text-sm">
-                    Bridging production platform engineering with foundational inquiry into governed, long-term AI behavior.
-                  </p>
-                  <div className="mt-5 space-y-3">
-                    {[
-                      {
-                        title: 'Memory & Identity Continuity',
-                        tag: 'Active Research · Persistent AI',
-                        status: 'Exploratory',
-                      },
-                      {
-                        title: 'Governed Execution & Verification',
-                        tag: 'Systems Architecture · Policy Runtime',
-                        status: 'Prototype',
-                      },
-                      {
-                        title: 'Cloud Infrastructure & DevSecOps',
-                        tag: 'Production Kubernetes · CI/CD · Security',
-                        status: 'Engineered',
-                      },
-                    ].map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.07] transition-all flex items-center justify-between group cursor-pointer"
-                      >
-                        <div>
-                          <div className="text-white text-sm font-medium">{item.title}</div>
-                          <div className="text-neutral-500 text-xs mt-0.5">{item.tag}</div>
-                        </div>
-                        <span className="text-neutral-400 text-xs px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/10">
-                          {item.status}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <div className="text-white font-medium text-lg">Systems & Research Inquiries</div>
-                  <p className="mt-2 text-neutral-400 text-sm">
-                    Sri Lanka · Remote / Global. Open to discussions on cloud infrastructure, DevSecOps, and persistent AI systems.
-                  </p>
-                  <div className="mt-5 p-4 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-between">
-                    <div>
-                      <div className="text-neutral-500 text-xs">Direct Verified Contact</div>
-                      <div className="text-white text-sm font-medium mt-0.5">eduforsara@gmail.com</div>
-                    </div>
-                    <button
-                      id="copy-email-btn"
-                      type="button"
-                      onClick={handleCopyEmail}
-                      className="glass-pill-btn text-xs px-3 py-1.5 rounded-lg text-white flex items-center gap-1.5"
-                    >
-                      {copiedEmail ? (
-                        <>
-                          <Check size={13} className="text-emerald-400" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <span>Copy Email</span>
-                      )}
-                    </button>
-                  </div>
-                  <div className="mt-4 flex justify-end">
-                    <button
-                      id="contact-dismiss-btn"
-                      type="button"
-                      onClick={() => setModalType(null)}
-                      className="px-4 py-2 text-sm text-neutral-400 hover:text-white transition-colors"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </main>
   );
 };

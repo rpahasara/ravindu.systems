@@ -78,10 +78,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </a>
             <a
               id="footer-link-contact"
-              href="#contact-cta"
+              href="/contact"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById('contact-cta')?.scrollIntoView({ behavior: 'smooth' });
                 onNavigate?.('Contact');
               }}
               className="hover:text-white transition-colors"

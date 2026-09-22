@@ -18,8 +18,9 @@ import { WorkPage } from './pages/WorkPage';
 import { WritingPage } from './pages/WritingPage';
 import { AboutPage } from './pages/AboutPage';
 import { ArticleReader } from './pages/ArticleReader';
+import { ContactPage } from './pages/ContactPage';
 
-export type PageView = 'home' | 'research' | 'work' | 'writing' | 'about' | 'article' | 'thread';
+export type PageView = 'home' | 'research' | 'work' | 'writing' | 'about' | 'contact' | 'article' | 'thread';
 
 interface RouteState {
   page: PageView;
@@ -50,6 +51,8 @@ function toPath(page: PageView, param?: string): string {
       return '/writing';
     case 'about':
       return '/about';
+    case 'contact':
+      return '/contact';
     case 'article':
       return param ? `/writing/${param}` : '/writing';
     case 'thread':
@@ -77,6 +80,7 @@ function parsePath(pathname: string): RouteState {
     return { page: 'writing' };
   }
   if (a === 'about') return { page: 'about' };
+  if (a === 'contact') return { page: 'contact' };
 
   // Unknown path → home (SPA fallback also routes here on direct entry)
   return { page: 'home' };
@@ -91,6 +95,7 @@ function legacyHashToPath(rawHash: string): string | null {
   if (lower === 'work') return '/work';
   if (lower === 'writing') return '/writing';
   if (lower === 'about') return '/about';
+  if (lower === 'contact') return '/contact';
   if (lower === 'research/threads/memory') return '/research/threads/thread-01';
   if (lower.startsWith('essay/')) return `/writing/${hash.slice('essay/'.length)}`;
   if (lower.startsWith('writing/')) return `/writing/${hash.slice('writing/'.length)}`;
@@ -145,11 +150,7 @@ export default function App() {
     } else if (key === 'about') {
       navigateTo('about');
     } else if (key === 'contact') {
-      // Contact is an in-page scroll action (to the contact section / footer), not a route.
-      const contactEl = document.getElementById('contact-cta') || document.querySelector('footer');
-      if (contactEl) {
-        contactEl.scrollIntoView({ behavior: 'smooth' });
-      }
+      navigateTo('contact');
     }
   };
 
@@ -218,6 +219,8 @@ export default function App() {
           onNavigateWork={() => navigateTo('work')}
         />
       )}
+
+      {currentPage === 'contact' && <ContactPage />}
 
       {currentPage === 'article' && (
         <ArticleReader
