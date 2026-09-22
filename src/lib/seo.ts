@@ -21,9 +21,9 @@ export const SITE = {
   defaultTitle: 'Ravindu Pahasara | Engineering Systems & Persistent Intelligence',
   defaultDescription:
     'DevOps, DevSecOps, and cloud engineering alongside independent R&D in persistent and governed AI systems.',
-  // First-party owned asset that reliably returns 200. A dedicated 1200x630 preview
-  // is an owner follow-up (see report); never point og:image at a 404.
-  ogImage: 'https://ravindu.systems/fox_logo.png',
+  // First-party branded social preview card (~1.9:1). Reliably returns 200; used as
+  // the canonical Open Graph / Twitter image for every route.
+  ogImage: 'https://ravindu.systems/og-preview.png',
 } as const;
 
 interface RouteInput {
