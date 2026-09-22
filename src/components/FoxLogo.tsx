@@ -13,12 +13,12 @@ export const FoxLogo: React.FC<FoxLogoProps> = ({
   return (
     <div
       className={`relative inline-flex items-center justify-center select-none pointer-events-none shrink-0 ${className}`}
-      aria-label="Fox Brand Mark"
+      aria-hidden="true"
     >
       {!imgError ? (
         <img
           src={uploadedFoxLogo}
-          alt="Fox Brand Mark"
+          alt=""
           onError={() => setImgError(true)}
           className="w-full h-full object-contain filter contrast-125 brightness-110 transition-opacity duration-300"
         />
@@ -28,6 +28,8 @@ export const FoxLogo: React.FC<FoxLogoProps> = ({
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="w-full h-full"
+          aria-hidden="true"
+          focusable="false"
         >
           {/* Outer Contour Highlight */}
           <path

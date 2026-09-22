@@ -31,7 +31,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           {/* Nav & External Links */}
-          <div className="flex flex-wrap items-center gap-5 sm:gap-7 text-xs sm:text-[13px] text-neutral-400">
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-5 sm:gap-7 text-xs sm:text-[13px] text-neutral-400">
             <a
               id="footer-link-research"
               href="/research"
@@ -98,14 +98,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </a>
             <a
               id="footer-link-linkedin"
-              href="https://linkedin.com"
+              href="https://www.linkedin.com/in/rpn8/"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors text-neutral-400 hover:text-neutral-200"
             >
               LinkedIn
             </a>
-          </div>
+          </nav>
         </div>
 
         {/* Bottom copyright & tagline */}

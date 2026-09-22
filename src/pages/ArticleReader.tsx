@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowDown, Clock, Calendar, Shield, Share2, Chec
 import ReactMarkdown, { type Components } from 'react-markdown';
 import { ESSAYS, RESEARCH_THREADS, EssayArticle, ResearchThread } from '../data/siteData';
 import { InvestigationLens } from '../components/InvestigationLens';
+import { toPath } from '../lib/routes';
 
 // Restrained flow connector: a downward arrow when the figure stacks (mobile),
 // a rightward arrow when it runs horizontally (desktop). Purely decorative.
@@ -264,6 +265,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
               type="button"
               onClick={handleShare}
               title="Copy URL to clipboard"
+              aria-label={copied ? 'Link copied to clipboard' : 'Share or copy link to this page'}
               className="p-1.5 rounded-lg border border-white/10 text-neutral-400 hover:text-white hover:border-white/20 transition-all cursor-pointer"
             >
               {copied ? <Check size={14} className="text-emerald-400" /> : <Share2 size={14} />}
@@ -378,16 +380,16 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
             ) : thread ? (
               <div className="space-y-8">
                 <div>
-                  <h3 className="text-2xl font-bold text-white tracking-tight pb-2 border-b border-white/[0.08]">
+                  <h2 className="text-2xl font-bold text-white tracking-tight pb-2 border-b border-white/[0.08]">
                     Research Hypothesis
-                  </h3>
+                  </h2>
                   <p className="text-neutral-300 leading-[1.8] mt-3">{thread.hypothesis}</p>
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-bold text-white tracking-tight pb-2 border-b border-white/[0.08]">
+                  <h2 className="text-2xl font-bold text-white tracking-tight pb-2 border-b border-white/[0.08]">
                     Active Architectural Focus
-                  </h3>
+                  </h2>
                   <p className="text-neutral-300 leading-[1.8] mt-3">{thread.description}</p>
                 </div>
 
@@ -401,13 +403,16 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                 {thread.linkedEssayId && (
                   <div className="pt-6 border-t border-white/10 flex items-center justify-between">
                     <span className="text-xs text-neutral-400 font-mono">LINKED PUBLICATION</span>
-                    <button
-                      type="button"
-                      onClick={() => onNavigateEssay?.(thread.linkedEssayId!)}
-                      className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white cursor-pointer"
+                    <a
+                      href={toPath('article', thread.linkedEssayId!)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigateEssay?.(thread.linkedEssayId!);
+                      }}
+                      className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white cursor-pointer no-underline inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                     >
                       Read Technical Note →
-                    </button>
+                    </a>
                   </div>
                 )}
               </div>

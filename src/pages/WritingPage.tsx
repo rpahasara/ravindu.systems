@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { ESSAYS } from '../data/siteData';
+import { toPath } from '../lib/routes';
 
 interface WritingPageProps {
   onNavigateEssay: (essayId: string) => void;
@@ -103,9 +104,13 @@ export const WritingPage: React.FC<WritingPageProps> = ({
             </span>
           </div>
 
-          <div
-            onClick={() => onNavigateEssay(featuredEssay.id)}
-            className="relative rounded-3xl border border-white/15 bg-gradient-to-b from-[#141418] to-[#08080a] p-8 sm:p-12 lg:p-14 hover:border-white/30 transition-all duration-300 cursor-pointer group"
+          <a
+            href={toPath('article', featuredEssay.id)}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateEssay(featuredEssay.id);
+            }}
+            className="relative block rounded-3xl border border-white/15 bg-gradient-to-b from-[#141418] to-[#08080a] p-8 sm:p-12 lg:p-14 hover:border-white/30 transition-all duration-300 cursor-pointer group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             style={{
               boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 25px 60px rgba(0, 0, 0, 0.7)',
             }}
@@ -142,7 +147,7 @@ export const WritingPage: React.FC<WritingPageProps> = ({
                 <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
               </div>
             </div>
-          </div>
+          </a>
         </div>
       </section>
 
@@ -164,15 +169,12 @@ export const WritingPage: React.FC<WritingPageProps> = ({
           <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
             {archiveEssays.map((essay, idx) => {
               const isClickable = essay.status === 'Published';
+              const rowClass = `py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start transition-colors group ${
+                isClickable ? 'cursor-pointer hover:bg-white/[0.015]' : 'opacity-70 cursor-default'
+              }`;
 
-              return (
-                <div
-                  key={essay.id}
-                  onClick={() => isClickable && onNavigateEssay(essay.id)}
-                  className={`py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start transition-colors group ${
-                    isClickable ? 'cursor-pointer hover:bg-white/[0.015]' : 'opacity-70 cursor-default'
-                  }`}
-                >
+              const rowContent = (
+                <>
                   <div className="lg:col-span-3 flex items-center lg:flex-col lg:items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-mono font-medium text-white px-2 py-0.5 rounded border border-white/15 bg-white/[0.04]">
@@ -209,19 +211,36 @@ export const WritingPage: React.FC<WritingPageProps> = ({
 
                   <div className="lg:col-span-2 flex lg:justify-end items-center">
                     {isClickable ? (
-                      <button
-                        type="button"
-                        className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 transition-all group-hover:border-white/30 cursor-pointer"
+                      <span
+                        className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 transition-all group-hover:border-white/30"
                       >
                         <span>Read</span>
                         <ArrowRight size={13} />
-                      </button>
+                      </span>
                     ) : (
                       <span className="text-xs font-mono text-neutral-400 uppercase tracking-wider">
                         {essay.status}
                       </span>
                     )}
                   </div>
+                </>
+              );
+
+              return isClickable ? (
+                <a
+                  key={essay.id}
+                  href={toPath('article', essay.id)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateEssay(essay.id);
+                  }}
+                  className={`${rowClass} no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70`}
+                >
+                  {rowContent}
+                </a>
+              ) : (
+                <div key={essay.id} className={rowClass}>
+                  {rowContent}
                 </div>
               );
             })}
@@ -258,14 +277,17 @@ export const WritingPage: React.FC<WritingPageProps> = ({
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-white/[0.06]">
-                <button
-                  type="button"
-                  onClick={() => onNavigateThread('thread-01')}
-                  className="text-xs font-mono text-neutral-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                <a
+                  href={toPath('thread', 'thread-01')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateThread('thread-01');
+                  }}
+                  className="text-xs font-mono text-neutral-300 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded"
                 >
                   <span>Explore Research Thread 01</span>
                   <ArrowRight size={13} />
-                </button>
+                </a>
               </div>
             </div>
 
@@ -282,14 +304,17 @@ export const WritingPage: React.FC<WritingPageProps> = ({
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-white/[0.06]">
-                <button
-                  type="button"
-                  onClick={() => onNavigateThread('thread-02')}
-                  className="text-xs font-mono text-neutral-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                <a
+                  href={toPath('thread', 'thread-02')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateThread('thread-02');
+                  }}
+                  className="text-xs font-mono text-neutral-300 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded"
                 >
                   <span>Explore Research Thread 02</span>
                   <ArrowRight size={13} />
-                </button>
+                </a>
               </div>
             </div>
           </div>

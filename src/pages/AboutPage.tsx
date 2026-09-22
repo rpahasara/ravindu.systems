@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { MapPin, ArrowRight } from 'lucide-react';
+import { toPath } from '../lib/routes';
 
 interface AboutPageProps {
   onContactClick: () => void;
@@ -166,14 +167,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </div>
 
               <div className="mt-8 pt-6 border-t border-white/[0.08]">
-                <button
-                  type="button"
-                  onClick={onNavigateResearch}
-                  className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
+                <a
+                  href={toPath('research')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateResearch();
+                  }}
+                  className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white inline-flex items-center gap-2 cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                 >
                   <span>Explore Research Lab</span>
                   <ArrowRight size={13} />
-                </button>
+                </a>
               </div>
             </div>
 
@@ -209,14 +213,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </div>
 
               <div className="mt-8 pt-6 border-t border-white/[0.08]">
-                <button
-                  type="button"
-                  onClick={onNavigateWork}
-                  className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-2 cursor-pointer"
+                <a
+                  href={toPath('work')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateWork();
+                  }}
+                  className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white inline-flex items-center gap-2 cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                 >
                   <span>View Engineering Work</span>
                   <ArrowRight size={13} />
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -355,13 +362,16 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               Open to research collaborations, platform architecture consultations, and technical questions about persistent autonomous systems.
             </p>
             <div className="mt-5 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={onContactClick}
-                className="glass-cta-primary px-7 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-white transition-all cursor-pointer"
+              <a
+                href={toPath('contact')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onContactClick();
+                }}
+                className="glass-cta-primary px-7 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-white transition-all cursor-pointer no-underline inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 Get in Touch
-              </button>
+              </a>
             </div>
           </div>
         </div>

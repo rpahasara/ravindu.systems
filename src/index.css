@@ -7,6 +7,43 @@
     color: #ffffff;
     overflow-x: hidden;
   }
+
+  /* Global keyboard focus indicator: a restrained silver ring in the site's visual
+     language. Only appears for keyboard/programmatic focus (:focus-visible), never on
+     pointer clicks. Controls that define their own focus-visible ring set outline-none
+     (via Tailwind's focus-visible:outline-none) and so are unaffected by this fallback. */
+  :focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: 2px;
+  }
+
+  /* The route <main> receives programmatic focus from the skip link; it is a scroll
+     target, not an interactive control, so it should not paint a focus ring. */
+  #main-content:focus {
+    outline: none;
+  }
+}
+
+/* Reduced-motion: honor the OS/browser preference by neutralizing continuous and
+   large decorative motion. Kept intentionally minimal — it only shortens durations
+   and stops looping animations for users who asked for less motion; it does not
+   remove or redesign motion for everyone else. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Living Research Map: interactive SVG anchor nodes. Suppress the default SVG focus
+   outline; a dedicated focus-ring <rect> (driven by React state gated on the browser's
+   :focus-visible heuristic) provides the silver keyboard focus indicator instead. */
+.map-node {
+  outline: none;
 }
 
 .glass-nav {

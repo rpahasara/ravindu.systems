@@ -421,8 +421,6 @@ export const CurrentLabState: React.FC<CurrentLabStateProps> = ({ onNavigate }) 
                         chipRefs.current[sat.id] = el;
                       }}
                       type="button"
-                      role="button"
-                      tabIndex={0}
                       onClick={() => onNavigate(sat.targetPage, sat.targetParam)}
                       onMouseEnter={() => setHoveredChipId(sat.id)}
                       onMouseLeave={() => setHoveredChipId(null)}
@@ -576,7 +574,7 @@ export const CurrentLabState: React.FC<CurrentLabStateProps> = ({ onNavigate }) 
               </div>
 
               {/* Focus Items List */}
-              <div className="relative z-10 flex flex-col gap-2.5 sm:gap-3" role="list">
+              <div className="relative z-10 flex flex-col gap-2.5 sm:gap-3">
                 {FOCUS_ITEMS.map((item) => {
                   const isItemActive = activeFocusId === item.id;
 
@@ -596,7 +594,6 @@ export const CurrentLabState: React.FC<CurrentLabStateProps> = ({ onNavigate }) 
                       onMouseLeave={() => setHoveredItemId(null)}
                       onFocus={() => setHoveredItemId(item.id)}
                       onBlur={() => setHoveredItemId(null)}
-                      role="listitem"
                       aria-label={`${item.category}: ${item.title}. ${item.context}`}
                       className={`group relative w-full text-left rounded-2xl border transition-all duration-250 p-4 sm:p-4.5 cursor-pointer block no-underline focus-visible:outline-none focus-visible:ring-1.5 focus-visible:ring-white/70 active:scale-[0.99] ${
                         isItemActive

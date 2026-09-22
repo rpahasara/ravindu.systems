@@ -18,7 +18,7 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onContact }) => {
   }, []);
 
   return (
-    <main
+    <section
       id="hero-section"
       className="relative min-h-screen w-full flex flex-col justify-center items-start px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20 bg-black select-none overflow-hidden"
     >
@@ -132,6 +132,6 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onContact }) => {
           </motion.div>
         </div>
       </div>
-    </main>
+    </section>
   );
 };

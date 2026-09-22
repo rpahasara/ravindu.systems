@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { InvestigationLens } from './InvestigationLens';
 import { ShieldCheck, Database, Fingerprint, Activity, Radio, Cpu, Compass } from 'lucide-react';
+import { toPath } from '../lib/routes';
 
 interface NodeData {
   id: string;
@@ -106,6 +107,9 @@ export const LivingResearchMap: React.FC<{
   onSelectArea?: (areaId: string) => void;
 }> = ({ onSelectArea }) => {
   const [activeNode, setActiveNode] = useState<string | null>('memory');
+  // Node whose keyboard focus ring is shown. Gated by the browser's own
+  // :focus-visible heuristic so the ring appears for keyboard focus, not pointer.
+  const [focusedNode, setFocusedNode] = useState<string | null>(null);
 
   // Touch / coarse-pointer devices: the hover lens is disabled, so don't advertise it.
   const [isCoarsePointer, setIsCoarsePointer] = useState(false);
@@ -148,6 +152,8 @@ export const LivingResearchMap: React.FC<{
             <svg
               className="absolute inset-0 w-full h-full opacity-20 pointer-events-none"
               xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              focusable="false"
             >
               <defs>
                 <pattern id="research-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -163,6 +169,8 @@ export const LivingResearchMap: React.FC<{
               viewBox="0 0 900 580"
               className="w-full h-full relative z-10"
               xmlns="http://www.w3.org/2000/svg"
+              role="group"
+              aria-label="Research topology map. Select a node to inspect its research invariant."
             >
               <defs>
                 <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
@@ -263,16 +271,47 @@ export const LivingResearchMap: React.FC<{
                 const isActive = activeNode === node.id;
                 const isCore = node.category === 'core';
 
+                const activateNode = () => {
+                  setActiveNode(node.id);
+                  onSelectArea?.(node.id);
+                };
+
                 return (
-                  <g
+                  // Native SVG anchor: reliably keyboard-focusable and in tab order across
+                  // browsers (an SVG <g tabindex> is not), Enter-activatable, and carries a
+                  // real thread href. The click is intercepted for reload-free SPA selection.
+                  <a
                     key={node.id}
                     id={`map-node-${node.id}`}
-                    onClick={() => {
-                      setActiveNode(node.id);
-                      onSelectArea?.(node.id);
+                    href={toPath('thread', node.id)}
+                    aria-label={`${node.label} — ${node.role}. Invariant: ${node.invariant}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      activateNode();
                     }}
-                    className="cursor-pointer transition-all duration-200"
+                    onFocus={(e) => {
+                      // Show the ring only for keyboard focus, using the browser heuristic.
+                      if (e.currentTarget.matches(':focus-visible')) setFocusedNode(node.id);
+                    }}
+                    onBlur={() => setFocusedNode((id) => (id === node.id ? null : id))}
+                    className="map-node cursor-pointer transition-all duration-200"
                   >
+                    {/* Keyboard focus ring (shown only while this node holds keyboard focus) */}
+                    <rect
+                      x={node.x - 78}
+                      y={node.y - 40}
+                      width="156"
+                      height="80"
+                      rx="16"
+                      fill="none"
+                      stroke="rgba(255, 255, 255, 0.92)"
+                      strokeWidth="2"
+                      style={{
+                        opacity: focusedNode === node.id ? 1 : 0,
+                        transition: 'opacity 0.15s ease',
+                      }}
+                    />
+
                     {/* Node Glass Card */}
                     <rect
                       x={node.x - 72}
@@ -328,7 +367,7 @@ export const LivingResearchMap: React.FC<{
                     >
                       {node.invariant}
                     </text>
-                  </g>
+                  </a>
                 );
               })}
             </svg>

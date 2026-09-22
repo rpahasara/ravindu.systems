@@ -20,7 +20,7 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <main
+    <section
       id="contact-page"
       className="relative w-full bg-black text-white px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20 pt-32 sm:pt-36 md:pt-40 lg:pt-44 pb-20 sm:pb-28 md:pb-32"
     >
@@ -88,6 +88,6 @@ export const ContactPage: React.FC = () => {
           </div>
         </motion.div>
       </div>
-    </main>
+    </section>
   );
 };

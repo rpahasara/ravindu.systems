@@ -15,6 +15,7 @@ import {
 } from '../data/siteData';
 import { LivingResearchMap } from '../components/LivingResearchMap';
 import { InvestigationLens } from '../components/InvestigationLens';
+import { toPath } from '../lib/routes';
 
 interface ResearchPageProps {
   onNavigateThread: (threadId: string) => void;
@@ -307,14 +308,17 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
 
                 {/* Action Link */}
                 <div className="lg:col-span-3 flex lg:justify-end items-center">
-                  <button
-                    type="button"
-                    onClick={() => onNavigateThread(thread.id)}
-                    className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-2 group-hover:border-white/30 transition-all cursor-pointer"
+                  <a
+                    href={toPath('thread', thread.id)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigateThread(thread.id);
+                    }}
+                    className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-2 group-hover:border-white/30 transition-all cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                   >
                     <span>Inspect Thread</span>
                     <ArrowRight size={14} />
-                  </button>
+                  </a>
                 </div>
               </div>
             ))}
@@ -677,10 +681,14 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
 
           <div className="space-y-4">
             {ESSAYS.map((essay) => (
-              <div
+              <a
                 key={essay.id}
-                onClick={() => onNavigateEssay(essay.id)}
-                className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-all duration-200 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-6 group"
+                href={toPath('article', essay.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateEssay(essay.id);
+                }}
+                className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-all duration-200 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-6 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 <div className="max-w-2xl">
                   <div className="flex items-center gap-3 text-xs font-mono text-neutral-400 mb-2">
@@ -702,7 +710,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                   <span>Read Publication</span>
                   <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         </div>

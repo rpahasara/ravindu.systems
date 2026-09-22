@@ -40,6 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
       <div className="w-full max-w-6xl lg:max-w-[1240px] xl:max-w-[1360px] mx-auto px-4 sm:px-8 pt-5 sm:pt-6 pointer-events-auto">
         <nav
           id="navbar-container"
+          aria-label="Primary"
           className="glass-nav relative rounded-2xl px-5 sm:px-8 lg:px-12 xl:px-14 py-3 sm:py-3.5 lg:py-4 flex items-center justify-between transition-all duration-300"
         >
           {/* Subtle top/upper-left macOS glass reflection sheen */}
@@ -95,34 +96,42 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
               );
             })}
 
-            {/* "Contact" CTA Pill */}
-            <button
+            {/* "Contact" CTA Pill (navigation → real anchor) */}
+            <a
               id="nav-cta-talk"
-              type="button"
-              onClick={() => onNavigate?.('Contact')}
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate?.('Contact');
+              }}
               className="glass-pill-btn text-white text-sm font-normal px-5 py-2 rounded-xl transition-all duration-200 cursor-pointer active:scale-95 leading-none inline-flex items-center justify-center"
             >
               Contact
-            </button>
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="flex md:hidden items-center gap-3">
-            <button
+            <a
               id="mobile-nav-cta-talk"
-              type="button"
-              onClick={() => onNavigate?.('Contact')}
-              className="glass-pill-btn text-white text-xs px-3.5 py-1.5 rounded-lg"
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate?.('Contact');
+              }}
+              className="glass-pill-btn text-white text-xs px-3.5 py-1.5 rounded-lg inline-flex items-center justify-center"
             >
               Contact
-            </button>
+            </a>
 
             <button
               id="mobile-menu-toggle"
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-1 text-neutral-300 hover:text-white transition-colors"
-              aria-label="Toggle navigation menu"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-dropdown"
             >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>

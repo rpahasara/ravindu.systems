@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { WORK_CASE_STUDIES, ESSAYS } from '../data/siteData';
 import { InvestigationLens } from '../components/InvestigationLens';
+import { toPath } from '../lib/routes';
 
 interface WorkPageProps {
   onNavigateEssay: (essayId: string) => void;
@@ -456,10 +457,14 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {ESSAYS.slice(0, 2).map((essay) => (
-              <div
+              <a
                 key={essay.id}
-                onClick={() => onNavigateEssay(essay.id)}
-                className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between group"
+                href={toPath('article', essay.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateEssay(essay.id);
+                }}
+                className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 <div>
                   <div className="flex items-center gap-3 text-xs font-mono text-neutral-400 mb-2">
@@ -479,7 +484,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                   <span>Read Publication</span>
                   <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         </div>

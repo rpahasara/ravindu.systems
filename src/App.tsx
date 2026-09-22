@@ -19,8 +19,9 @@ import { WritingPage } from './pages/WritingPage';
 import { AboutPage } from './pages/AboutPage';
 import { ArticleReader } from './pages/ArticleReader';
 import { ContactPage } from './pages/ContactPage';
+import { toPath, type PageView } from './lib/routes';
 
-export type PageView = 'home' | 'research' | 'work' | 'writing' | 'about' | 'contact' | 'article' | 'thread';
+export type { PageView };
 
 interface RouteState {
   page: PageView;
@@ -32,36 +33,6 @@ interface RouteState {
 const THREAD_ALIASES: Record<string, string> = {
   memory: 'thread-01',
 };
-
-// Clean pathname architecture:
-//   /                          → home
-//   /research                  → research overview
-//   /research/threads/<id>     → research thread
-//   /work                      → work
-//   /writing                   → writing index
-//   /writing/<slug>            → essay/article
-//   /about                     → about
-function toPath(page: PageView, param?: string): string {
-  switch (page) {
-    case 'research':
-      return '/research';
-    case 'work':
-      return '/work';
-    case 'writing':
-      return '/writing';
-    case 'about':
-      return '/about';
-    case 'contact':
-      return '/contact';
-    case 'article':
-      return param ? `/writing/${param}` : '/writing';
-    case 'thread':
-      return param ? `/research/threads/${param}` : '/research';
-    case 'home':
-    default:
-      return '/';
-  }
-}
 
 function parsePath(pathname: string): RouteState {
   const segments = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
@@ -160,9 +131,20 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full bg-black text-white font-['Outfit',sans-serif] selection:bg-white selection:text-black">
+      {/* Skip link: first tab stop, lets keyboard/screen-reader users jump past the
+          fixed navigation straight to the page content. Visually hidden until focused. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:top-3 focus:left-3 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-black focus:text-sm focus:font-medium focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Shared Global Floating Glass Navigation */}
       <Navbar currentPage={currentPage} onNavigate={handleNavClick} />
 
+      {/* Single main landmark wrapping the active route's content */}
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
       {/* Page Routing */}
       {currentPage === 'home' && (
         <>
@@ -239,6 +221,7 @@ export default function App() {
           onNavigateEssay={(essayId) => navigateTo('article', essayId)}
         />
       )}
+      </main>
 
       {/* Shared Global Approved Footer across all pages */}
       <Footer onNavigate={handleNavClick} />

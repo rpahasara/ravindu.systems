@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
+import { toPath } from '../lib/routes';
 
 import aiSystemsResearchImg from '../assets/images/ai_systems_research.webp';
 import cloudPlatformImg from '../assets/images/cloud_platform_engineering.webp';
@@ -15,14 +16,15 @@ interface SelectedWorkProps {
 }
 
 export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
-  const activate = (fn: () => void) => ({
-    role: 'button' as const,
-    tabIndex: 0,
-    onClick: fn,
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
+  // Navigation cards are real links: a click is intercepted for reload-free SPA
+  // navigation, while keyboard (Enter), "open in new tab" and screen-reader link
+  // semantics all work natively.
+  const linkTo = (page: Parameters<NavigateFn>[0], param?: string) => ({
+    href: toPath(page, param),
+    onClick: (e: React.MouseEvent) => {
+      if (onNavigate) {
         e.preventDefault();
-        fn();
+        onNavigate(page, param);
       }
     },
   });
@@ -45,15 +47,14 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
         {/* 2 Showcase Projects - Expansive Editorial 2-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 xl:gap-10 mt-16 sm:mt-20">
           {/* Project 01: Memory & Continuity */}
-          <motion.div
+          <motion.a
             id="project-memory-continuity"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.6 }}
             aria-label="Open Memory & Continuity research thread"
-            {...activate(() => onNavigate?.('thread', 'thread-01'))}
-            className="group rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0b0b0e] overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            {...linkTo('thread', 'thread-01')}
+            className="group rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0b0b0e] overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             style={{
               boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.5)',
             }}
@@ -88,18 +89,17 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
                 />
               </div>
             </div>
-          </motion.div>
+          </motion.a>
 
           {/* Project 02: Cloud Platform Engineering */}
-          <motion.div
+          <motion.a
             id="project-cloud-platform"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.6, delay: 0.15 }}
             aria-label="Open Cloud & Platform Engineering work"
-            {...activate(() => onNavigate?.('work'))}
-            className="group rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0b0b0e] overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            {...linkTo('work')}
+            className="group rounded-2xl sm:rounded-3xl border border-white/10 bg-[#0b0b0e] overflow-hidden flex flex-col transition-all duration-300 hover:border-white/20 cursor-pointer no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             style={{
               boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.5)',
             }}
@@ -147,7 +147,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
                 />
               </div>
             </div>
-          </motion.div>
+          </motion.a>
         </div>
       </div>
     </section>
