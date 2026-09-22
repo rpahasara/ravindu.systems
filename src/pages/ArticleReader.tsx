@@ -20,7 +20,7 @@ const AUTHORITY_NODES = [
   { step: 'STEP 04', title: 'VERIFIER', desc: 'independent probe tests target state' },
 ];
 
-// FIG 2.0 — Authority separation flow (replaces the conceptual ASCII pipeline)
+// FIG 2.0, Authority separation flow (replaces the conceptual ASCII pipeline)
 const AuthoritySeparationFigure: React.FC = () => (
   <figure className="my-2">
     <figcaption className="text-[11px] font-mono text-neutral-400 tracking-wider pb-3">
@@ -82,7 +82,7 @@ const EpistemicCell: React.FC<{ tag: string; text: string; accent?: boolean }> =
   </div>
 );
 
-// FIG 3.0 — Epistemic classification (replaces the conceptual ASCII lanes)
+// FIG 3.0, Epistemic classification (replaces the conceptual ASCII lanes)
 const EpistemicClassificationFigure: React.FC = () => (
   <figure className="my-2">
     <figcaption className="text-[11px] font-mono text-neutral-400 tracking-wider pb-3">
@@ -228,7 +228,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
       try {
         await navigator.share({ title, url });
       } catch {
-        /* user dismissed the share sheet — no fallback needed */
+        /* user dismissed the share sheet, no fallback needed */
       }
       return;
     }
@@ -238,7 +238,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* clipboard unavailable — fail silently */
+      /* clipboard unavailable, fail silently */
     }
   };
 

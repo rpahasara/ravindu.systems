@@ -79,7 +79,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
             {/* Project Label Footer */}
             <div className="p-5 sm:p-6 lg:p-7 flex items-center justify-between border-t border-white/[0.08] bg-[#0c0c0f]">
               <span className="text-neutral-300 text-xs sm:text-sm lg:text-[15px] font-medium tracking-tight">
-                01 / Memory & Continuity — AI systems research
+                01 / Memory & Continuity, AI systems research
               </span>
               <div className="text-neutral-400 group-hover:text-white transition-colors duration-200">
                 <ArrowUpRight
@@ -138,7 +138,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
             {/* Project Label Footer */}
             <div className="p-5 sm:p-6 lg:p-7 flex items-center justify-between border-t border-white/[0.08] bg-[#0c0c0f]">
               <span className="text-neutral-300 text-xs sm:text-sm lg:text-[15px] font-medium tracking-tight">
-                02 / Cloud Platform Engineering — Systems & reliability
+                02 / Cloud Platform Engineering, Systems & reliability
               </span>
               <div className="text-neutral-400 group-hover:text-white transition-colors duration-200">
                 <ArrowUpRight

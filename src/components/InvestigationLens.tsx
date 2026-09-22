@@ -139,7 +139,7 @@ export const InvestigationLens: React.FC<InvestigationLensProps> = ({
         )}
       </AnimatePresence>
 
-      {/* On touch/coarse-pointer devices the hover magnifier is disabled entirely — only
+      {/* On touch/coarse-pointer devices the hover magnifier is disabled entirely, only
           the single base diagram above is shown (no duplicate/zoom surface). */}
     </div>
   );

@@ -22,7 +22,7 @@ interface ResearchPageProps {
   onContactClick: () => void;
 }
 
-// Shared tier definitions for the "Tiered Memory & Filter Architecture" schematic —
+// Shared tier definitions for the "Tiered Memory & Filter Architecture" schematic, 
 // used by both the approved desktop 3-column layout and the responsive mobile version.
 const MEMORY_TIERS = [
   { label: 'TIER 1 (RAM)', title: 'Working Token Cache', meta: 'Rolling Session Context', accent: false },
@@ -525,7 +525,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
             </div>
 
             <InvestigationLens label="INSPECT BUS · 1.3X">
-              {/* Desktop (>=1024px) — approved 3-column schematic, unchanged */}
+              {/* Desktop (>=1024px), approved 3-column schematic, unchanged */}
               <div className="hidden lg:flex w-full aspect-[16/6] min-h-[220px] sm:min-h-[260px] bg-black/70 rounded-2xl border border-white/[0.06] p-6 flex-col justify-between">
                 <div className="flex items-center justify-between text-xs font-mono text-neutral-400">
                   <span>EPOCH: 2026.09</span>
@@ -557,7 +557,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                 </div>
               </div>
 
-              {/* Mobile / tablet (<1024px) — content-driven height, sequential tiers */}
+              {/* Mobile / tablet (<1024px), content-driven height, sequential tiers */}
               <div className="lg:hidden w-full bg-black/70 rounded-2xl border border-white/[0.06] p-4 sm:p-5 flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-mono text-neutral-400">
                   <span>EPOCH: 2026.09</span>
@@ -565,7 +565,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                   <span>ISOLATION: STRICT</span>
                 </div>
 
-                {/* Tiers — single column with connectors below 640px */}
+                {/* Tiers, single column with connectors below 640px */}
                 <div className="flex flex-col sm:hidden">
                   {MEMORY_TIERS.map((t, i) => (
                     <React.Fragment key={t.label}>
@@ -589,7 +589,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                   ))}
                 </div>
 
-                {/* Tiers — 3-column grid between 640px and 1023px */}
+                {/* Tiers, 3-column grid between 640px and 1023px */}
                 <div className="hidden sm:grid grid-cols-3 gap-3">
                   {MEMORY_TIERS.map((t) => (
                     <div
@@ -609,7 +609,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                   ))}
                 </div>
 
-                {/* Bottom metadata — stacked, contained */}
+                {/* Bottom metadata, stacked, contained */}
                 <div className="flex flex-col gap-2 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-neutral-400">
                   <div>
                     <span className="text-neutral-500">VALIDATION GOAL:</span> PREVENT FABRICATED BELIEF DRIFT

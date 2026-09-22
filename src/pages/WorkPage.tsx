@@ -18,7 +18,7 @@ interface WorkPageProps {
   onContactClick: () => void;
 }
 
-// Shared blueprint stage definitions — used by both the approved desktop 4-column
+// Shared blueprint stage definitions, used by both the approved desktop 4-column
 // schematic and the responsive mobile/tablet sequential layout (identical content).
 const BLUEPRINT_STAGES = [
   { n: '01', title: 'Declarative Spec', meta: 'GitOps Commit', accent: false },
@@ -213,7 +213,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                     </div>
 
                     <InvestigationLens label="INSPECT BLUEPRINT · 1.3X">
-                      {/* Desktop (>=1024px) — approved 4-column schematic, unchanged */}
+                      {/* Desktop (>=1024px), approved 4-column schematic, unchanged */}
                       <div className="hidden lg:flex w-full aspect-[16/6] min-h-[220px] bg-black/80 rounded-xl border border-white/[0.06] p-6 flex-col justify-between">
                         <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400">
                           <span>INGRESS GATEWAY</span>
@@ -251,7 +251,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                         </div>
                       </div>
 
-                      {/* Mobile / tablet (<1024px) — content-driven height, sequential flow */}
+                      {/* Mobile / tablet (<1024px), content-driven height, sequential flow */}
                       <div className="lg:hidden w-full bg-black/80 rounded-xl border border-white/[0.06] p-4 sm:p-5 flex flex-col gap-4">
                         {/* Architecture context: input → control plane → observability */}
                         <div className="flex flex-col items-center text-center gap-2">
@@ -271,7 +271,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                           </div>
                         </div>
 
-                        {/* Stage sequence — single column with connectors below 640px */}
+                        {/* Stage sequence, single column with connectors below 640px */}
                         <div className="flex flex-col sm:hidden">
                           {BLUEPRINT_STAGES.map((s, i) => (
                             <React.Fragment key={s.n}>
@@ -295,7 +295,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                           ))}
                         </div>
 
-                        {/* Stage sequence — 2×2 grid between 640px and 1023px */}
+                        {/* Stage sequence, 2×2 grid between 640px and 1023px */}
                         <div className="hidden sm:grid grid-cols-2 gap-3">
                           {BLUEPRINT_STAGES.map((s) => (
                             <div
@@ -315,7 +315,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                           ))}
                         </div>
 
-                        {/* Bottom specification metadata — stacked, wraps cleanly */}
+                        {/* Bottom specification metadata, stacked, wraps cleanly */}
                         <div className="flex flex-col gap-1 pt-3 border-t border-white/[0.06] text-[10px] font-mono text-neutral-400">
                           <span>INFRASTRUCTURE SPECIFICATION: RECONCILED</span>
                           <span>VERIFIED BOUNDARY ENFORCEMENT</span>

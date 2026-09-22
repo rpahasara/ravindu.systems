@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import thesisPoster from '../assets/images/research_thesis_poster.webp';
 
-// Production video source (remote Cloudinary — intentionally not committed to the repo)
+// Production video source (remote Cloudinary, intentionally not committed to the repo)
 const THESIS_VIDEO_SRC =
   'https://res.cloudinary.com/nlcvj5nx/video/upload/v1789998311/17087-278405152.mp4';
 
@@ -70,7 +70,7 @@ export const FeatureBanner: React.FC = () => {
           }}
         >
           {/* Asymmetric cinematic treatment. The video is graded near-sharp and a touch
-              brighter — that is the exposed "system field" on the right. A left-masked
+              brighter, that is the exposed "system field" on the right. A left-masked
               backdrop blur softens only the text side; the right stays crisp. A whisper
               clarity/brightness lift on desktop hover only. */}
           <style>{`
@@ -90,7 +90,7 @@ export const FeatureBanner: React.FC = () => {
             @media (prefers-reduced-motion:reduce){.thesis-signal,.thesis-node{animation:none;opacity:.12}}
           `}</style>
 
-          {/* Full-bleed cinematic surface — the video IS the card */}
+          {/* Full-bleed cinematic surface, the video IS the card */}
           {prefersReducedMotion ? (
             <img
               src={thesisPoster}
@@ -126,7 +126,7 @@ export const FeatureBanner: React.FC = () => {
             }}
           />
 
-          {/* Atmospheric darkness accumulating behind the text — feathered, never a panel,
+          {/* Atmospheric darkness accumulating behind the text, feathered, never a panel,
               and clearing by ~two-thirds so the right stays a visible system field */}
           <div
             aria-hidden="true"
@@ -155,7 +155,7 @@ export const FeatureBanner: React.FC = () => {
             }}
           />
 
-          {/* Verification pulse — restrained silver signal over the right system field */}
+          {/* Verification pulse, restrained silver signal over the right system field */}
           {!prefersReducedMotion && (
             <svg
               aria-hidden="true"
@@ -178,7 +178,7 @@ export const FeatureBanner: React.FC = () => {
             </svg>
           )}
 
-          {/* Restrained top specular hairline + faint right edge — macOS-style material */}
+          {/* Restrained top specular hairline + faint right edge, macOS-style material */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
@@ -188,7 +188,7 @@ export const FeatureBanner: React.FC = () => {
             className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
           />
 
-          {/* Thesis copy — left-biased, sitting directly on the cinematic field (no panel) */}
+          {/* Thesis copy, left-biased, sitting directly on the cinematic field (no panel) */}
           <div className="relative z-10 flex w-full flex-col justify-end p-8 sm:p-12 lg:w-[47%] lg:justify-center lg:p-16 xl:p-20">
             <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.28em] text-neutral-300">
               Research Thesis

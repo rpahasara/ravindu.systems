@@ -25,7 +25,7 @@ interface DisciplineItem {
 }
 
 // Large, edge-only feather so the media dissolves into the glass instead of ending
-// at a hard rectangle. Broad and subtle — never reads as a circular spotlight.
+// at a hard rectangle. Broad and subtle, never reads as a circular spotlight.
 const MEDIA_MASK =
   'radial-gradient(ellipse 108% 104% at 50% 47%, #000 58%, rgba(0,0,0,0.85) 76%, rgba(0,0,0,0.45) 89%, transparent 100%)';
 
@@ -151,13 +151,13 @@ const DisciplineCard: React.FC<DisciplineCardProps> = ({ item, index, onNavigate
             </div>
           </div>
 
-          {/* Unified Media Stage — media composited directly into the glass (no black box) */}
+          {/* Unified Media Stage, media composited directly into the glass (no black box) */}
           <div
             onMouseMove={handleMediaMouseMove}
             onMouseLeave={handleMediaMouseLeave}
             className="relative w-full aspect-[4/3] sm:aspect-[16/11] mt-5 sm:mt-6 flex items-center justify-center"
           >
-            {/* z1: Media Element — blended so black dissolves into the glass, silver stays.
+            {/* z1: Media Element, blended so black dissolves into the glass, silver stays.
                 Feathered edges prevent any hard rectangular boundary. */}
             {item.video ? (
               <video
