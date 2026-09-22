@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
+import { toPath } from '../lib/routes';
 
 interface HeroProps {
   onExplore?: () => void;
@@ -98,37 +99,39 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onContact }) => {
             transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="mt-7 sm:mt-9 flex flex-wrap items-center justify-start gap-3 sm:gap-4"
           >
-            {/* Primary Button */}
-            <button
+            {/* Primary CTA (navigation → real anchor) */}
+            <a
               id="cta-explore-research"
-              type="button"
-              onClick={() => {
+              href={toPath('research')}
+              onClick={(e) => {
+                e.preventDefault();
                 if (onExplore) {
                   onExplore();
                 } else {
                   document.getElementById('selected-work')?.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
-              className="glass-cta-primary px-6 sm:px-7 py-3 sm:py-3.5 text-xs sm:text-sm font-medium text-white rounded-xl transition-all duration-300 cursor-pointer active:scale-95 flex items-center justify-center"
+              className="glass-cta-primary px-6 sm:px-7 py-3 sm:py-3.5 text-xs sm:text-sm font-medium text-white rounded-xl transition-all duration-300 cursor-pointer active:scale-95 flex items-center justify-center no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               Explore Research
-            </button>
+            </a>
 
-            {/* Secondary Button */}
-            <button
+            {/* Secondary CTA (navigation → real anchor) */}
+            <a
               id="cta-view-work"
-              type="button"
-              onClick={() => {
+              href={toPath('work')}
+              onClick={(e) => {
+                e.preventDefault();
                 if (onContact) {
                   onContact();
                 } else {
                   document.getElementById('what-we-do')?.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
-              className="glass-cta-secondary px-6 sm:px-7 py-3 sm:py-3.5 text-xs sm:text-sm font-medium text-white/90 rounded-xl transition-all duration-300 cursor-pointer active:scale-95 flex items-center justify-center hover:text-white"
+              className="glass-cta-secondary px-6 sm:px-7 py-3 sm:py-3.5 text-xs sm:text-sm font-medium text-white/90 rounded-xl transition-all duration-300 cursor-pointer active:scale-95 flex items-center justify-center hover:text-white no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               View Engineering Work
-            </button>
+            </a>
           </motion.div>
         </div>
       </div>

@@ -14,6 +14,9 @@ interface NodeData {
   y: number;
   category: 'core' | 'exploratory';
   icon: React.ElementType;
+  // Canonical id of the published research thread this node opens, if one exists in
+  // RESEARCH_THREADS. Nodes without a matching thread stay static (no navigation).
+  threadId?: string;
 }
 
 const MAP_NODES: NodeData[] = [
@@ -28,6 +31,7 @@ const MAP_NODES: NodeData[] = [
     y: 110,
     category: 'core',
     icon: Database,
+    threadId: 'thread-01', // Memory & Continuity
   },
   {
     id: 'governance',
@@ -40,6 +44,7 @@ const MAP_NODES: NodeData[] = [
     y: 110,
     category: 'core',
     icon: ShieldCheck,
+    threadId: 'thread-02', // Governed Autonomy
   },
   {
     id: 'verification',
@@ -52,6 +57,7 @@ const MAP_NODES: NodeData[] = [
     y: 310,
     category: 'core',
     icon: Activity,
+    threadId: 'thread-03', // Verification & Telemetry
   },
   {
     id: 'identity',
@@ -64,6 +70,7 @@ const MAP_NODES: NodeData[] = [
     y: 310,
     category: 'exploratory',
     icon: Fingerprint,
+    threadId: 'thread-04', // Substrate-Agnostic Identity
   },
   {
     id: 'affect',
@@ -270,48 +277,12 @@ export const LivingResearchMap: React.FC<{
               {MAP_NODES.map((node) => {
                 const isActive = activeNode === node.id;
                 const isCore = node.category === 'core';
+                const linked = !!node.threadId;
 
-                const activateNode = () => {
-                  setActiveNode(node.id);
-                  onSelectArea?.(node.id);
-                };
-
-                return (
-                  // Native SVG anchor: reliably keyboard-focusable and in tab order across
-                  // browsers (an SVG <g tabindex> is not), Enter-activatable, and carries a
-                  // real thread href. The click is intercepted for reload-free SPA selection.
-                  <a
-                    key={node.id}
-                    id={`map-node-${node.id}`}
-                    href={toPath('thread', node.id)}
-                    aria-label={`${node.label} — ${node.role}. Invariant: ${node.invariant}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      activateNode();
-                    }}
-                    onFocus={(e) => {
-                      // Show the ring only for keyboard focus, using the browser heuristic.
-                      if (e.currentTarget.matches(':focus-visible')) setFocusedNode(node.id);
-                    }}
-                    onBlur={() => setFocusedNode((id) => (id === node.id ? null : id))}
-                    className="map-node cursor-pointer transition-all duration-200"
-                  >
-                    {/* Keyboard focus ring (shown only while this node holds keyboard focus) */}
-                    <rect
-                      x={node.x - 78}
-                      y={node.y - 40}
-                      width="156"
-                      height="80"
-                      rx="16"
-                      fill="none"
-                      stroke="rgba(255, 255, 255, 0.92)"
-                      strokeWidth="2"
-                      style={{
-                        opacity: focusedNode === node.id ? 1 : 0,
-                        transition: 'opacity 0.15s ease',
-                      }}
-                    />
-
+                // Shared node visuals (identical geometry/appearance whether the node
+                // navigates or is static).
+                const nodeVisual = (
+                  <>
                     {/* Node Glass Card */}
                     <rect
                       x={node.x - 72}
@@ -367,6 +338,78 @@ export const LivingResearchMap: React.FC<{
                     >
                       {node.invariant}
                     </text>
+                  </>
+                );
+
+                // Nodes without a published thread stay static: no href, no tab stop, no
+                // button role, no "open" language. Still exposed to assistive technology
+                // as a labeled image carrying the node's full descriptive information.
+                if (!linked) {
+                  return (
+                    <g
+                      key={node.id}
+                      id={`map-node-${node.id}`}
+                      role="img"
+                      aria-label={`${node.label} — ${node.role}. Invariant: ${node.invariant}. ${node.status}. ${node.note}`}
+                      className="cursor-default"
+                    >
+                      {nodeVisual}
+                    </g>
+                  );
+                }
+
+                const activateNode = () => {
+                  setActiveNode(node.id);
+                  onSelectArea?.(node.threadId!);
+                };
+
+                return (
+                  // Native SVG anchor to the node's real published thread: reliably
+                  // keyboard-focusable and in tab order across browsers (an SVG <g tabindex>
+                  // is not), Enter-activatable. The click is intercepted for reload-free SPA
+                  // navigation to the canonical thread route.
+                  <a
+                    key={node.id}
+                    id={`map-node-${node.id}`}
+                    href={toPath('thread', node.threadId!)}
+                    aria-label={`${node.label} — ${node.role}. Invariant: ${node.invariant}. Open research thread.`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      activateNode();
+                    }}
+                    onKeyDown={(e) => {
+                      // Chromium does not natively activate an SVG <a> on Enter the way it
+                      // does an HTML anchor, so handle Enter explicitly (link semantics:
+                      // Enter only, not Space).
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        activateNode();
+                      }
+                    }}
+                    onFocus={(e) => {
+                      // Show the ring only for keyboard focus, using the browser heuristic.
+                      if (e.currentTarget.matches(':focus-visible')) setFocusedNode(node.id);
+                    }}
+                    onBlur={() => setFocusedNode((id) => (id === node.id ? null : id))}
+                    className="map-node cursor-pointer transition-all duration-200"
+                  >
+                    {/* Keyboard focus ring (shown only while this node holds keyboard focus) */}
+                    <rect
+                      x={node.x - 78}
+                      y={node.y - 40}
+                      width="156"
+                      height="80"
+                      rx="16"
+                      fill="none"
+                      stroke="rgba(255, 255, 255, 0.92)"
+                      strokeWidth="2"
+                      style={{
+                        opacity: focusedNode === node.id ? 1 : 0,
+                        transition: 'opacity 0.15s ease',
+                      }}
+                    />
+
+                    {nodeVisual}
                   </a>
                 );
               })}
@@ -401,13 +444,18 @@ export const LivingResearchMap: React.FC<{
                 <span className="text-neutral-500 mr-2">INVARIANT:</span>
                 <span className="text-white font-medium">{selectedNodeData.invariant}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => onSelectArea?.(selectedNodeData.id)}
-                className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white transition-all whitespace-nowrap cursor-pointer"
-              >
-                Inspect Topic
-              </button>
+              {selectedNodeData.threadId && (
+                <a
+                  href={toPath('thread', selectedNodeData.threadId)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectArea?.(selectedNodeData.threadId!);
+                  }}
+                  className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white transition-all whitespace-nowrap cursor-pointer no-underline inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                  Inspect Topic
+                </a>
+              )}
             </div>
           </div>
         )}

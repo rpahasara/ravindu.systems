@@ -215,6 +215,10 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
   const thread: ResearchThread | undefined = RESEARCH_THREADS.find((t) => t.id === threadId);
 
   const isThread = !essay && !!thread;
+  // Data is synchronous/local, so an unresolved id is genuinely nonexistent content,
+  // not a pending load. Distinguish that here so the reader can show a clean fallback.
+  const notFound = !essay && !thread;
+  const isThreadRoute = threadId !== undefined;
 
   const title = essay ? essay.title : thread ? thread.title : 'Technical Note';
   const subtitle = essay ? essay.subtitle : thread ? thread.coreQuestion : '';
@@ -243,19 +247,77 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
     }
   };
 
+  // Clean, in-language fallback for an id that resolves to no published content
+  // (e.g. direct entry to /research/threads/<invalid-id>). Not a loading state.
+  if (notFound) {
+    const backHref = isThreadRoute ? toPath('research') : toPath('writing');
+    const kind = isThreadRoute ? 'Thread' : 'Article';
+    const dest = isThreadRoute ? 'Research' : 'Writing';
+    return (
+      <div className="w-full min-h-screen bg-black text-white pt-32 sm:pt-36 md:pt-40 lg:pt-44 pb-24 sm:pb-32 px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-6 mb-10">
+            <a
+              href={backHref}
+              onClick={(e) => {
+                e.preventDefault();
+                onBack();
+              }}
+              className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-neutral-400 hover:text-white transition-colors cursor-pointer no-underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+              <span>Return to Overview</span>
+            </a>
+            <span className="text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-neutral-300">
+              {isThreadRoute ? 'RESEARCH THREAD' : 'PUBLICATION'}
+            </span>
+          </div>
+
+          <header className="mb-8">
+            <div className="flex items-center gap-2 text-[11px] font-mono tracking-wider text-neutral-400 uppercase mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-neutral-500" />
+              <span>Not found</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+              {kind} not found
+            </h1>
+            <p className="mt-5 text-base sm:text-lg text-neutral-300 leading-relaxed max-w-2xl font-normal">
+              This {kind.toLowerCase()} doesn’t exist or hasn’t been published yet.
+            </p>
+          </header>
+
+          <a
+            href={backHref}
+            onClick={(e) => {
+              e.preventDefault();
+              onBack();
+            }}
+            className="glass-pill-btn px-4 py-2 rounded-xl text-xs font-medium text-white no-underline inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            <ArrowLeft size={14} />
+            <span>Back to {dest}</span>
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full min-h-screen bg-black text-white pt-32 sm:pt-36 md:pt-40 lg:pt-44 pb-24 sm:pb-32 px-5 sm:px-8 md:px-12 lg:px-16 xl:px-20">
       <div className="max-w-4xl mx-auto">
-        {/* Navigation back button */}
+        {/* Navigation back link */}
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-6 mb-10">
-          <button
-            type="button"
-            onClick={onBack}
-            className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-neutral-400 hover:text-white transition-colors cursor-pointer"
+          <a
+            href={isThreadRoute ? toPath('research') : toPath('writing')}
+            onClick={(e) => {
+              e.preventDefault();
+              onBack();
+            }}
+            className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-neutral-400 hover:text-white transition-colors cursor-pointer no-underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
             <span>Return to Overview</span>
-          </button>
+          </a>
 
           <div className="flex items-center gap-3">
             <span className="text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-neutral-300">
@@ -416,9 +478,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                   </div>
                 )}
               </div>
-            ) : (
-              <p className="text-neutral-400">Content loading...</p>
-            )}
+            ) : null}
           </article>
 
           {/* Author signoff footer */}

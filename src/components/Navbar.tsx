@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { FoxLogo } from './FoxLogo';
@@ -10,11 +10,26 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   // Ensure the mobile menu never gets left open across a route change (e.g. Back button)
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [currentPage]);
+
+  // Escape closes the mobile menu (only while open) and returns focus to its trigger.
+  // Listener is attached only when open, so there are no global side effects otherwise.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const navLinks = [
     { name: 'Research', key: 'research', href: '/research' },
@@ -126,6 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
 
             <button
               id="mobile-menu-toggle"
+              ref={menuToggleRef}
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-1 text-neutral-300 hover:text-white transition-colors"
