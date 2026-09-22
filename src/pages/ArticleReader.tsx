@@ -1,7 +1,73 @@
 import React from 'react';
 import { ArrowLeft, Clock, Calendar, Shield, Share2, Check } from 'lucide-react';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import { ESSAYS, RESEARCH_THREADS, EssayArticle, ResearchThread } from '../data/siteData';
 import { InvestigationLens } from '../components/InvestigationLens';
+
+// Semantic Markdown → article typography. react-markdown renders no raw HTML by
+// default, so this is XSS-safe. Each element reuses the approved reading styles.
+const markdownComponents: Components = {
+  h1: ({ children }) => (
+    <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight pt-8 pb-2 border-b border-white/[0.08]">
+      {children}
+    </h2>
+  ),
+  h2: ({ children }) => (
+    <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight pt-8 pb-2 border-b border-white/[0.08]">
+      {children}
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight pt-8 pb-2 border-b border-white/[0.08]">
+      {children}
+    </h3>
+  ),
+  h4: ({ children }) => (
+    <h4 className="text-lg sm:text-xl font-semibold text-white tracking-tight pt-6">{children}</h4>
+  ),
+  p: ({ children }) => (
+    <p className="leading-[1.8] sm:leading-[1.85] text-neutral-300">{children}</p>
+  ),
+  strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+  em: ({ children }) => <em className="italic">{children}</em>,
+  a: ({ href, children }) => {
+    const external = !!href && /^https?:\/\//i.test(href);
+    return (
+      <a
+        href={href}
+        className="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors"
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {children}
+      </a>
+    );
+  },
+  ul: ({ children }) => (
+    <ul className="list-disc pl-5 space-y-3 marker:text-neutral-500">{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="list-decimal pl-5 space-y-3 marker:text-neutral-500">{children}</ol>
+  ),
+  li: ({ children }) => (
+    <li className="text-neutral-300 leading-[1.75] pl-1.5">{children}</li>
+  ),
+  hr: () => <hr className="border-white/10 my-10" />,
+  pre: ({ children }) => (
+    <pre className="p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] font-mono text-xs sm:text-sm text-neutral-300 overflow-x-auto my-6 leading-relaxed">
+      {children}
+    </pre>
+  ),
+  code: ({ children }) => {
+    const isBlock = String(children).includes('\n');
+    return isBlock ? (
+      <code className="font-mono">{children}</code>
+    ) : (
+      <code className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-white/[0.08] text-neutral-200">
+        {children}
+      </code>
+    );
+  },
+};
 
 interface ArticleReaderProps {
   articleId?: string;
@@ -194,36 +260,9 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
           <article className="text-neutral-300 text-[17px] sm:text-[18px] leading-[1.8] sm:leading-[1.85] space-y-6">
             {essay ? (
               <div className="space-y-6">
-                {essay.contentMarkdown.split('\n\n').map((paragraph, idx) => {
-                  if (paragraph.startsWith('### ')) {
-                    return (
-                      <h3
-                        key={idx}
-                        className="text-2xl sm:text-3xl font-bold text-white tracking-tight pt-8 pb-2 border-b border-white/[0.08]"
-                      >
-                        {paragraph.replace('### ', '')}
-                      </h3>
-                    );
-                  }
-                  if (paragraph.startsWith('```')) {
-                    return (
-                      <pre
-                        key={idx}
-                        className="p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] font-mono text-xs sm:text-sm text-neutral-300 overflow-x-auto my-6 leading-relaxed"
-                      >
-                        <code>{paragraph.replace(/```/g, '').trim()}</code>
-                      </pre>
-                    );
-                  }
-                  if (paragraph.startsWith('---')) {
-                    return <hr key={idx} className="border-white/10 my-10" />;
-                  }
-                  return (
-                    <p key={idx} className="leading-[1.8] sm:leading-[1.85] text-neutral-300">
-                      {paragraph.trim()}
-                    </p>
-                  );
-                })}
+                <ReactMarkdown components={markdownComponents}>
+                  {essay.contentMarkdown}
+                </ReactMarkdown>
               </div>
             ) : thread ? (
               <div className="space-y-8">
