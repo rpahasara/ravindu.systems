@@ -4,9 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Primary metadata (static baseline visible to non-JS social crawlers). The SPA
-         serves this index.html for every path, so this is the homepage preview; per-route
-         title/description/OG are applied client-side after hydration (see src/lib/seo.ts). -->
+    <!-- Route-specific SEO metadata lives between the markers below. The homepage
+         values here are the default baseline; the build-time prerender step
+         (scripts/prerender.mjs) rewrites everything between seo:start/seo:end per route
+         and emits dist/<route>/index.html, so non-JS crawlers get correct initial
+         metadata. The client-side helper (src/lib/seo.ts) keeps it in sync during SPA
+         navigation. Both share one resolver: resolveRouteMeta(). -->
+    <!-- seo:start -->
     <title>Ravindu Pahasara | Engineering Systems & Persistent Intelligence</title>
     <meta name="description" content="DevOps, DevSecOps, and cloud engineering alongside independent R&D in persistent and governed AI systems." />
     <meta name="robots" content="index,follow" />
@@ -41,6 +45,7 @@
         ]
       }
     </script>
+    <!-- seo:end -->
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
