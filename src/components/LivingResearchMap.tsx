@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { InvestigationLens } from './InvestigationLens';
 import { ShieldCheck, Database, Fingerprint, Activity, Radio, Cpu, Compass } from 'lucide-react';
 
@@ -107,6 +107,17 @@ export const LivingResearchMap: React.FC<{
 }> = ({ onSelectArea }) => {
   const [activeNode, setActiveNode] = useState<string | null>('memory');
 
+  // Touch / coarse-pointer devices: the hover lens is disabled, so don't advertise it.
+  const [isCoarsePointer, setIsCoarsePointer] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(pointer: coarse)');
+    const update = () => setIsCoarsePointer(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
+
   const selectedNodeData = MAP_NODES.find((n) => n.id === activeNode);
 
   return (
@@ -120,12 +131,14 @@ export const LivingResearchMap: React.FC<{
             <span className="text-white font-medium">SYS.MAP // CONTINUITY TOPOLOGY</span>
             <span className="hidden sm:inline text-neutral-500">· ARCHITECTURAL SCHEMATIC</span>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-neutral-400 hidden md:inline">MOVE CURSOR TO INSPECT TOPOLOGY</span>
-            <span className="px-2.5 py-0.5 rounded border border-white/15 bg-white/[0.04] text-neutral-300">
-              INSPECTION LENS ACTIVE
-            </span>
-          </div>
+          {!isCoarsePointer && (
+            <div className="flex items-center gap-4">
+              <span className="text-neutral-400 hidden md:inline">MOVE CURSOR TO INSPECT TOPOLOGY</span>
+              <span className="px-2.5 py-0.5 rounded border border-white/15 bg-white/[0.04] text-neutral-300">
+                INSPECTION LENS ACTIVE
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Technical Architecture Canvas */}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
@@ -22,6 +22,14 @@ interface ResearchPageProps {
   onContactClick: () => void;
 }
 
+// Shared tier definitions for the "Tiered Memory & Filter Architecture" schematic —
+// used by both the approved desktop 3-column layout and the responsive mobile version.
+const MEMORY_TIERS = [
+  { label: 'TIER 1 (RAM)', title: 'Working Token Cache', meta: 'Rolling Session Context', accent: false },
+  { label: 'TIER 2 (VECTOR + GRAPH)', title: 'Episodic Index', meta: 'Temporal Decay Dynamics', accent: true },
+  { label: 'TIER 3 (COLD LEDGER)', title: 'Signed Event Ledger', meta: 'Cryptographic Provenance', accent: false },
+] as const;
+
 export const ResearchPage: React.FC<ResearchPageProps> = ({
   onNavigateThread,
   onNavigateEssay,
@@ -29,6 +37,18 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
 }) => {
   const [openQuestionId, setOpenQuestionId] = useState<string | null>('q-01');
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<'all' | 'core' | 'exploratory'>('all');
+
+  // Touch / coarse-pointer devices: hover magnification and its instructions are
+  // desktop-only, so suppress them on such devices.
+  const [isCoarsePointer, setIsCoarsePointer] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(pointer: coarse)');
+    const update = () => setIsCoarsePointer(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
 
   const filteredAreas = RESEARCH_AREAS.filter((area) =>
     activeCategoryFilter === 'all' ? true : area.category === activeCategoryFilter
@@ -490,20 +510,23 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                 Grounded testbeds and prototype architectures investigating memory decay, policy kernels, and state diff assertions.
               </p>
             </div>
-            <span className="text-xs font-mono text-neutral-400">
-              HOVER TO INSPECT TECHNICAL SCHEMATIC
-            </span>
+            {!isCoarsePointer && (
+              <span className="hidden lg:inline text-xs font-mono text-neutral-400">
+                HOVER TO INSPECT TECHNICAL SCHEMATIC
+              </span>
+            )}
           </div>
 
           {/* Featured Lab Schematic with Investigation Lens */}
-          <div className="mb-10 p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#0c0c0f]">
-            <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/[0.08] text-[11px] font-mono text-neutral-400">
+          <div className="mb-12 lg:mb-10 p-5 sm:p-6 rounded-2xl border border-white/10 bg-[#0c0c0f]">
+            <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-white/[0.08] text-[11px] font-mono text-neutral-400">
               <span className="text-white font-medium">SCHEMATIC: TIERED MEMORY & FILTER ARCHITECTURE</span>
-              <span>MAGNIFY LENS ACTIVE</span>
+              {!isCoarsePointer && <span className="hidden lg:inline">MAGNIFY LENS ACTIVE</span>}
             </div>
 
             <InvestigationLens label="INSPECT BUS · 1.3X">
-              <div className="w-full aspect-[16/6] min-h-[220px] sm:min-h-[260px] bg-black/70 rounded-2xl border border-white/[0.06] p-6 flex flex-col justify-between">
+              {/* Desktop (>=1024px) — approved 3-column schematic, unchanged */}
+              <div className="hidden lg:flex w-full aspect-[16/6] min-h-[220px] sm:min-h-[260px] bg-black/70 rounded-2xl border border-white/[0.06] p-6 flex-col justify-between">
                 <div className="flex items-center justify-between text-xs font-mono text-neutral-400">
                   <span>EPOCH: 2026.09</span>
                   <span>TIERED DECAY SPECIFICATION</span>
@@ -531,6 +554,69 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                 <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400 pt-3 border-t border-white/[0.06]">
                   <span>VALIDATION GOAL: PREVENT FABRICATED BELIEF DRIFT</span>
                   <span>TELEMETRY: OBSERVER ASSERTIONS</span>
+                </div>
+              </div>
+
+              {/* Mobile / tablet (<1024px) — content-driven height, sequential tiers */}
+              <div className="lg:hidden w-full bg-black/70 rounded-2xl border border-white/[0.06] p-4 sm:p-5 flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-mono text-neutral-400">
+                  <span>EPOCH: 2026.09</span>
+                  <span>TIERED DECAY SPECIFICATION</span>
+                  <span>ISOLATION: STRICT</span>
+                </div>
+
+                {/* Tiers — single column with connectors below 640px */}
+                <div className="flex flex-col sm:hidden">
+                  {MEMORY_TIERS.map((t, i) => (
+                    <React.Fragment key={t.label}>
+                      <div
+                        className={`p-4 rounded-xl border ${
+                          t.accent ? 'border-white/25 bg-white/[0.06]' : 'border-white/15 bg-white/[0.03]'
+                        }`}
+                      >
+                        <div className={`text-[10px] font-mono ${t.accent ? 'text-neutral-300' : 'text-neutral-400'}`}>
+                          {t.label}
+                        </div>
+                        <div className="text-sm font-semibold text-white mt-1">{t.title}</div>
+                        <div className={`text-[10px] font-mono mt-1 ${t.accent ? 'text-emerald-400' : 'text-neutral-400'}`}>
+                          {t.meta}
+                        </div>
+                      </div>
+                      {i < MEMORY_TIERS.length - 1 && (
+                        <div className="mx-auto h-4 w-px bg-gradient-to-b from-white/25 to-white/5" aria-hidden="true" />
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+
+                {/* Tiers — 3-column grid between 640px and 1023px */}
+                <div className="hidden sm:grid grid-cols-3 gap-3">
+                  {MEMORY_TIERS.map((t) => (
+                    <div
+                      key={t.label}
+                      className={`p-3.5 rounded-xl border ${
+                        t.accent ? 'border-white/25 bg-white/[0.06]' : 'border-white/15 bg-white/[0.03]'
+                      }`}
+                    >
+                      <div className={`text-[10px] font-mono ${t.accent ? 'text-neutral-300' : 'text-neutral-400'}`}>
+                        {t.label}
+                      </div>
+                      <div className="text-sm font-semibold text-white mt-1">{t.title}</div>
+                      <div className={`text-[10px] font-mono mt-1 ${t.accent ? 'text-emerald-400' : 'text-neutral-400'}`}>
+                        {t.meta}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Bottom metadata — stacked, contained */}
+                <div className="flex flex-col gap-2 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-neutral-400">
+                  <div>
+                    <span className="text-neutral-500">VALIDATION GOAL:</span> PREVENT FABRICATED BELIEF DRIFT
+                  </div>
+                  <div>
+                    <span className="text-neutral-500">TELEMETRY:</span> OBSERVER ASSERTIONS
+                  </div>
                 </div>
               </div>
             </InvestigationLens>
