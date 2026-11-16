@@ -5,14 +5,8 @@ import { ESSAYS, RESEARCH_THREADS, EssayArticle, ResearchThread, FurtherReading 
 import { PROFILE } from '../data/profile';
 import { InvestigationLens } from '../components/InvestigationLens';
 import { toPath } from '../lib/routes';
+import { slugify } from '../lib/slug';
 
-// Stable, URL-safe heading ids so section links are shareable (#the-false-comfort…).
-const slugify = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-');
 
 const textOf = (children: React.ReactNode): string =>
   React.Children.toArray(children)

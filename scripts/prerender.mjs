@@ -7,8 +7,9 @@
  * Runs after `vite build`. Reads the built dist/index.html shell (hashed asset tags
  * + the SEO marker block), then for every REAL published route regenerates the block
  * between <!-- seo:start --> / <!-- seo:end --> with route-specific metadata and writes
- * dist/<route>/index.html. Non-JS crawlers therefore receive correct initial metadata;
- * the browser still loads and hydrates the same React app (assets are root-relative).
+ * dist/<route>/index.html. Non-JS crawlers therefore receive correct initial metadata
+ * plus static semantic body content inside #root (src/lib/staticBody.tsx); the browser
+ * still loads the same React app, which replaces that fallback (assets are root-relative).
  *
  * Source of truth: resolveRouteMeta() / SITE from src/lib/seo.ts — the exact resolver
  * the client uses for SPA navigation. Executed with tsx (dev dependency), Linux/Vercel
@@ -23,6 +24,7 @@ import { resolveRouteMeta, SITE } from '../src/lib/seo.ts';
 import { toPath } from '../src/lib/routes.ts';
 import { RESEARCH_THREADS, ESSAYS } from '../src/data/siteData.ts';
 import { PROFILE } from '../src/data/profile.ts';
+import { renderStaticBody, PUBLISHED_ESSAYS } from '../src/lib/staticBody.tsx';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '..', 'dist');
@@ -110,7 +112,8 @@ const routes = [
     input: { page: 'thread', threadId: t.id },
     urlPath: toPath('thread', t.id),
   })),
-  ...ESSAYS.map((e) => ({
+  // Published essays only: drafts/in-review notes get no page, sitemap entry or feed item.
+  ...PUBLISHED_ESSAYS.map((e) => ({
     input: { page: 'article', articleId: e.slug },
     urlPath: toPath('article', e.slug),
   })),
@@ -126,7 +129,16 @@ if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
   );
 }
 const prefix = shell.slice(0, startIdx + SEO_START.length);
-const suffix = shell.slice(endIdx);
+const suffixShell = shell.slice(endIdx);
+
+// Crawler-visible body: static semantic content for the route is placed inside the
+// empty React root (see src/lib/staticBody.tsx for how it stays invisible with JS on).
+const ROOT_EMPTY = '<div id="root"></div>';
+if (!suffixShell.includes(ROOT_EMPTY)) {
+  throw new Error(`prerender: ${ROOT_EMPTY} not found in dist/index.html. Aborting.`);
+}
+const suffixFor = (input) =>
+  suffixShell.replace(ROOT_EMPTY, () => `<div id="root">${renderStaticBody(input)}</div>`);
 
 function outFileFor(urlPath) {
   if (urlPath === '/') return path.join(distDir, 'index.html');
@@ -150,7 +162,7 @@ for (const route of routes) {
     if (essay) extra = articleJsonLd(essay, meta);
   }
   const block = `\n    ${buildSeoBlock(meta, extra)}\n    `;
-  const html = prefix + block + suffix;
+  const html = prefix + block + suffixFor(route.input);
 
   const outFile = outFileFor(route.urlPath);
   mkdirSync(path.dirname(outFile), { recursive: true });
@@ -164,7 +176,7 @@ for (const route of routes) {
 // client renders the not-found view; metadata is noindex.
 {
   const meta = resolveRouteMeta({ page: 'notfound' });
-  writeFileSync(path.join(distDir, '404.html'), prefix + `\n    ${buildSeoBlock(meta, null)}\n    ` + suffix, 'utf8');
+  writeFileSync(path.join(distDir, '404.html'), prefix + `\n    ${buildSeoBlock(meta, null)}\n    ` + suffixFor({ page: 'notfound' }), 'utf8');
   console.log(`prerendered ${'(not found)'.padEnd(40)} -> 404.html`);
 }
 
@@ -184,8 +196,7 @@ for (const route of routes) {
 // Published technical notes only. <pubDate> is omitted (optional in RSS 2.0) because
 // essays store only a year; inventing a full date would be inaccurate.
 {
-  const items = ESSAYS.filter((e) => e.status === 'Published')
-    .map((e) => {
+  const items = PUBLISHED_ESSAYS.map((e) => {
       const url = resolveRouteMeta({ page: 'article', articleId: e.slug }).canonicalUrl;
       return [
         '    <item>',
