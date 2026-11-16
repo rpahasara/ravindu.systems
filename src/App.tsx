@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { flushSync } from 'react-dom';
+import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
@@ -15,6 +17,8 @@ import { CurrentLabState } from './components/CurrentLabState';
 import { Footer } from './components/Footer';
 import { toPath, type PageView } from './lib/routes';
 import { applyRouteMeta } from './lib/seo';
+import { runViewTransition, installMorphCapture, takeMorphSource } from './lib/transition';
+import { installGlint } from './lib/glint';
 
 export type { PageView };
 
@@ -50,6 +54,7 @@ const routeLoaders: Partial<Record<PageView, () => Promise<unknown>>> = {
   contact: () => import('./pages/ContactPage'),
   article: () => import('./pages/ArticleReader'),
   thread: () => import('./pages/ArticleReader'),
+  notfound: () => import('./pages/NotFoundPage'),
 };
 export const prefetchRoute = (page: PageView): void => {
   routeLoaders[page]?.().catch(() => {
@@ -116,9 +121,12 @@ function legacyHashToPath(rawHash: string): string | null {
 
 export default function App() {
   const [route, setRoute] = useState<RouteState>({ page: 'home' });
+  // True only while a route chunk is still downloading (shows the loading hairline).
+  const [pending, setPending] = useState(false);
+  const navSeq = useRef(0);
 
-  // History-based routing: clean pathnames, working refresh/direct-entry (Vercel SPA
-  // fallback rewrites all paths to index.html) and native Back/Forward via popstate.
+  // History-based routing: clean pathnames, working refresh/direct-entry (every route
+  // is a prerendered file) and native Back/Forward via popstate.
   useEffect(() => {
     // One-time migration: rewrite any legacy hash URL to its clean pathname equivalent
     if (window.location.hash) {
@@ -130,23 +138,59 @@ export default function App() {
 
     setRoute(parsePath(window.location.pathname));
 
-    const onPopState = () => setRoute(parsePath(window.location.pathname));
+    // Back/Forward: load the destination chunk first, then cross-fade to it. The
+    // browser restores the scroll position itself.
+    const onPopState = async () => {
+      const next = parsePath(window.location.pathname);
+      const seq = ++navSeq.current;
+      await routeLoaders[next.page]?.().catch(() => {});
+      if (seq !== navSeq.current) return;
+      runViewTransition(() => flushSync(() => setRoute(next)));
+    };
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+
+    const removeMorph = installMorphCapture();
+    const removeGlint = installGlint();
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      removeMorph();
+      removeGlint();
+    };
   }, []);
 
-  const navigateTo = (page: PageView, param?: string) => {
-    const path = toPath(page, param);
-    if (path !== window.location.pathname) {
-      window.history.pushState({}, '', path);
+  const navigateTo = useCallback(async (page: PageView, param?: string) => {
+    // Captured synchronously: the title inside the element the user just activated.
+    const morphFrom = takeMorphSource();
+    const seq = ++navSeq.current;
+
+    // Make sure the destination's code is present before the transition starts, so the
+    // new page (never a blank fallback) is what fades in. Already-loaded chunks resolve
+    // immediately; a slow one shows the loading hairline after a short grace period.
+    const loader = routeLoaders[page];
+    if (loader) {
+      const timer = window.setTimeout(() => setPending(true), 140);
+      await loader().catch(() => {});
+      window.clearTimeout(timer);
+      setPending(false);
+      if (seq !== navSeq.current) return; // a newer navigation superseded this one
     }
-    setRoute({
-      page,
-      articleId: page === 'article' ? param ?? null : null,
-      threadId: page === 'thread' ? param ?? null : null,
-    });
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  };
+
+    const path = toPath(page, param);
+    runViewTransition(() => {
+      if (path !== window.location.pathname) {
+        window.history.pushState({}, '', path);
+      }
+      flushSync(() =>
+        setRoute({
+          page,
+          articleId: page === 'article' ? param ?? null : null,
+          threadId: page === 'thread' ? param ?? null : null,
+        }),
+      );
+      // A fragment (e.g. /work#case-devsecops) is scrolled to by the page itself.
+      if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
+    }, morphFrom);
+  }, []);
 
   const handleNavClick = (sectionName: string) => {
     const key = sectionName.toLowerCase();
@@ -175,8 +219,14 @@ export default function App() {
   const selectedArticleId = route.articleId ?? null;
   const selectedThreadId = route.threadId ?? null;
 
+  // Changes whenever the visible page changes; re-keys the wrapper so the incoming
+  // page plays its entrance once.
+  const routeKey = `${currentPage}:${selectedArticleId ?? ''}:${selectedThreadId ?? ''}`;
+
   return (
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
     <div className="relative min-h-screen w-full bg-black text-white font-['Outfit',sans-serif] selection:bg-white selection:text-black">
+      {pending && <div className="route-progress" role="progressbar" aria-label="Loading page" />}
       {/* Skip link: first tab stop, lets keyboard/screen-reader users jump past the
           fixed navigation straight to the page content. Visually hidden until focused. */}
       <a
@@ -195,6 +245,7 @@ export default function App() {
 
       {/* Single main landmark wrapping the active route's content */}
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
+      <div key={routeKey} className="page-enter">
       {/* Page Routing */}
       {currentPage === 'home' && (
         <>
@@ -281,10 +332,12 @@ export default function App() {
         />
       )}
       </Suspense>
+      </div>
       </main>
 
       {/* Shared Global Approved Footer across all pages */}
       <Footer onNavigate={handleNavClick} />
     </div>
+    </MotionConfig>
   );
 }

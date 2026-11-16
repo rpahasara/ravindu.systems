@@ -53,8 +53,10 @@ export const ContactPage: React.FC = () => {
             CONTACT
           </span>
 
-          <h1 className="relative z-10 mt-4 text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-bold tracking-tight text-white leading-[1.12] max-w-2xl">
-            Let's talk about systems.
+          <h1 data-vt-title className="relative z-10 mt-4 text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-bold tracking-tight text-white leading-[1.12] max-w-2xl">
+            <span className="line-mask">
+              <span style={{ '--d': '120ms' } as React.CSSProperties}>Let's talk about systems.</span>
+            </span>
           </h1>
 
           <p className="relative z-10 mt-4 text-neutral-300 text-sm sm:text-base md:text-lg max-w-xl leading-relaxed">
@@ -116,10 +118,23 @@ export const ContactPage: React.FC = () => {
         {/* What to write about, and what helps a useful reply */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
           {TOPICS.map((t) => (
-            <div key={t.title} className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f]">
-              <h2 className="text-base font-semibold text-white tracking-tight">{t.title}</h2>
+            <a
+              key={t.title}
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t.title)}`}
+              aria-label={`Email about ${t.title.toLowerCase()}: ${t.desc}`}
+              className="glint group flex flex-col p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <span className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-semibold text-white tracking-tight">{t.title}</h2>
+                <span className="arrow-loop text-neutral-500 group-hover:text-white transition-colors">
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </span>
+              </span>
               <p className="mt-2 text-sm text-neutral-400 leading-relaxed">{t.desc}</p>
-            </div>
+              <span className="mt-4 text-[10.5px] font-mono uppercase tracking-widest text-neutral-500 group-hover:text-neutral-300 transition-colors">
+                Email with this subject
+              </span>
+            </a>
           ))}
         </div>
         <p className="mt-6 text-center text-xs text-neutral-500 max-w-xl mx-auto leading-relaxed">

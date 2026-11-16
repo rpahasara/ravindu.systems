@@ -99,14 +99,16 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </span>
           </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
+          <h1
+            data-vt-title
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.08] max-w-4xl"
           >
+            <span className="line-mask">
+              <span style={{ '--d': '120ms' } as React.CSSProperties}>
             Ravindu Pahasara
-          </motion.h1>
+              </span>
+            </span>
+          </h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}

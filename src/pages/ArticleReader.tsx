@@ -6,6 +6,7 @@ import { PROFILE } from '../data/profile';
 import { InvestigationLens } from '../components/InvestigationLens';
 import { toPath } from '../lib/routes';
 import { slugify } from '../lib/slug';
+import { ReadingRail } from '../components/ReadingRail';
 
 
 const textOf = (children: React.ReactNode): string =>
@@ -433,14 +434,16 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
               onClick={handleShare}
               title="Share or copy link"
               aria-label={copied ? 'Link copied to clipboard' : 'Share or copy link to this page'}
-              className="p-2.5 rounded-lg border border-white/10 text-neutral-400 hover:text-white hover:border-white/20 transition-all cursor-pointer shrink-0"
+              className="p-2.5 rounded-lg border border-white/10 text-neutral-400 hover:text-white glint hover:border-white/20 transition-all cursor-pointer shrink-0"
             >
               {copied ? <Check size={14} className="text-emerald-400" /> : <Share2 size={14} />}
             </button>
           </div>
         </div>
 
-        <article aria-labelledby="article-title">
+        <ReadingRail targetId="article-body" sections={sections} onSelect={goToSection} />
+
+        <article id="article-body" aria-labelledby="article-title">
           {/* Article Header */}
           <header className="mb-12">
             <div className="flex items-center gap-2 text-[11px] font-mono tracking-wider text-neutral-400 uppercase mb-5">
@@ -451,6 +454,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
 
             <h1
               id="article-title"
+              data-vt-title
               className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-bold tracking-tight text-white leading-[1.12]"
             >
               {title}
@@ -632,7 +636,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                     e.preventDefault();
                     onNavigateThread?.(linkedThread.id);
                   }}
-                  className="group block p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                  className="group block p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] glint hover:border-white/25 transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                 >
                   <div className="flex items-center justify-between gap-3 text-xs font-mono text-neutral-400">
                     <span>
@@ -640,7 +644,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                     </span>
                     <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </div>
-                  <div className="mt-2 text-lg font-bold text-white tracking-tight">{linkedThread.title}</div>
+                  <div className="mt-2 text-lg font-bold text-white tracking-tight"><span data-morph className="inline-block">{linkedThread.title}</span></div>
                   <p className="mt-1.5 text-sm text-neutral-400 leading-relaxed">{linkedThread.coreQuestion}</p>
                 </a>
               )}
@@ -651,7 +655,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                     e.preventDefault();
                     onNavigateEssay?.(linkedEssay.id);
                   }}
-                  className="group block p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                  className="group block p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] glint hover:border-white/25 transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                 >
                   <div className="flex items-center justify-between gap-3 text-xs font-mono text-neutral-400">
                     <span>
@@ -659,7 +663,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                     </span>
                     <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </div>
-                  <div className="mt-2 text-lg font-bold text-white tracking-tight">{linkedEssay.title}</div>
+                  <div className="mt-2 text-lg font-bold text-white tracking-tight"><span data-morph className="inline-block">{linkedEssay.title}</span></div>
                   <p className="mt-1.5 text-sm text-neutral-400 leading-relaxed">{linkedEssay.subtitle}</p>
                 </a>
               )}
@@ -718,13 +722,13 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                       ev.preventDefault();
                       onNavigateEssay?.(e.id);
                     }}
-                    className="group block p-5 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    className="group block p-5 rounded-2xl border border-white/10 bg-[#0c0c0f] glint hover:border-white/25 transition-colors no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                   >
                     <div className="text-xs font-mono text-neutral-500">
                       {e.date} · {e.readTime}
                     </div>
                     <div className="mt-2 text-base font-bold text-white tracking-tight group-hover:text-neutral-200">
-                      {e.title}
+                      <span data-morph className="inline-block">{e.title}</span>
                     </div>
                   </a>
                 ))}

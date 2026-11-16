@@ -120,8 +120,8 @@ const DisciplineCard: React.FC<DisciplineCardProps> = ({ item, index, onNavigate
         aria-label={`Explore ${item.title}: ${item.description}`}
         className={`group relative rounded-2xl sm:rounded-3xl border transition-all duration-300 flex flex-col justify-between h-full p-6 sm:p-7 lg:p-8 overflow-hidden select-none no-underline text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.99] ${
           item.isPrimaryResearch
-            ? 'border-white/[0.14] bg-[#0c0e14]/90 hover:border-white/30 hover:bg-[#11131c]'
-            : 'border-white/[0.09] bg-[#0a0c10]/90 hover:border-white/25 hover:bg-[#101219]'
+            ? 'border-white/[0.14] bg-[#0c0e14]/90 glint hover:border-white/30 hover:bg-[#11131c]'
+            : 'border-white/[0.09] bg-[#0a0c10]/90 glint hover:border-white/25 hover:bg-[#101219]'
         } hover:-translate-y-[2px]`}
         style={{
           boxShadow: item.isPrimaryResearch

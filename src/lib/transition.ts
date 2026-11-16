@@ -1,0 +1,78 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+// Route transitions built on the native View Transitions API (no dependency).
+//
+// runViewTransition(update, morphFrom) cross-fades the page while `update` swaps the
+// route synchronously. If `morphFrom` is given (the title inside the clicked card) and
+// the destination page marks its heading with [data-vt-title], the title travels from
+// the card to the heading instead of fading. Reduced motion and unsupported browsers
+// run `update` directly, so navigation never depends on the animation.
+
+type StartViewTransition = (cb: () => void) => { finished: Promise<void> };
+
+export const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  !!window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function runViewTransition(update: () => void, morphFrom?: HTMLElement | null): void {
+  const start = (document as unknown as { startViewTransition?: StartViewTransition })
+    .startViewTransition;
+  if (!start || prefersReducedMotion()) {
+    update();
+    return;
+  }
+
+  const source = morphFrom && morphFrom.isConnected ? morphFrom : null;
+  if (source) source.style.setProperty('view-transition-name', 'vt-title');
+
+  let dest: HTMLElement | null = null;
+  let updated = false;
+  try {
+    const transition = start.call(document, () => {
+      updated = true;
+      update();
+      if (source) {
+        source.style.removeProperty('view-transition-name');
+        dest = document.querySelector<HTMLElement>('[data-vt-title]');
+        if (dest) dest.style.setProperty('view-transition-name', 'vt-title');
+      }
+    });
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        if (source) source.style.removeProperty('view-transition-name');
+        if (dest) dest.style.removeProperty('view-transition-name');
+      });
+  } catch {
+    if (source) source.style.removeProperty('view-transition-name');
+    if (!updated) update();
+  }
+}
+
+// The title element inside the link/button that was just activated, if it opted in
+// with [data-morph]. Captured on click (capture phase) and consumed by the router.
+let lastMorphSource: HTMLElement | null = null;
+
+export function installMorphCapture(): () => void {
+  const onClick = (e: MouseEvent) => {
+    const target = e.target as Element | null;
+    const trigger = target && target.closest ? target.closest('a, button') : null;
+    lastMorphSource = trigger ? trigger.querySelector<HTMLElement>('[data-morph]') : null;
+    // Only valid for the navigation this click causes.
+    window.setTimeout(() => {
+      lastMorphSource = null;
+    }, 0);
+  };
+  document.addEventListener('click', onClick, true);
+  return () => document.removeEventListener('click', onClick, true);
+}
+
+export function takeMorphSource(): HTMLElement | null {
+  const el = lastMorphSource;
+  lastMorphSource = null;
+  return el;
+}
