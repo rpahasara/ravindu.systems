@@ -37,16 +37,23 @@ export function runViewTransition(update: () => void, morphFrom?: HTMLElement | 
 
   let dest: HTMLElement | null = null;
   let updated = false;
+  // Runs exactly once, from whichever comes first: the transition, or the watchdog.
+  const apply = () => {
+    if (updated) return;
+    updated = true;
+    update();
+    if (source) {
+      source.style.removeProperty('view-transition-name');
+      dest = document.querySelector<HTMLElement>('[data-vt-title]');
+      if (dest) dest.style.setProperty('view-transition-name', 'vt-title');
+    }
+  };
+  // The browser calls the transition's callback on a rendered frame. If no frame is
+  // being produced (an occluded or throttled window that still reports "visible"), the
+  // route must not wait for one: the watchdog applies it directly, without animation.
+  const watchdog = window.setTimeout(apply, 450);
   try {
-    const transition = start.call(document, () => {
-      updated = true;
-      update();
-      if (source) {
-        source.style.removeProperty('view-transition-name');
-        dest = document.querySelector<HTMLElement>('[data-vt-title]');
-        if (dest) dest.style.setProperty('view-transition-name', 'vt-title');
-      }
-    });
+    const transition = start.call(document, apply);
     // A newer navigation skips this transition (the route still updates); its `ready`
     // promise then rejects with AbortError. That is expected, not an error.
     transition.ready?.catch(() => {});
@@ -54,12 +61,14 @@ export function runViewTransition(update: () => void, morphFrom?: HTMLElement | 
     transition.finished
       .catch(() => {})
       .finally(() => {
+        window.clearTimeout(watchdog);
         if (source) source.style.removeProperty('view-transition-name');
         if (dest) dest.style.removeProperty('view-transition-name');
       });
   } catch {
+    window.clearTimeout(watchdog);
     if (source) source.style.removeProperty('view-transition-name');
-    if (!updated) update();
+    apply();
   }
 }
 
