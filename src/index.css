@@ -332,6 +332,14 @@
   transform: scaleX(1);
 }
 
+/* Instrument stages: the far layer drifts against the pointer (--px/--py are written
+   by the card), while the diagram itself stays fixed. */
+.stage-far {
+  transform: translate3d(calc(var(--px, 0) * -12px), calc(var(--py, 0) * -9px), 0) scale(1.08);
+  transition: transform 0.9s var(--ease-out);
+  will-change: transform;
+}
+
 @keyframes signal-breathe {
   0%, 100% { opacity: 0.35; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.6); }

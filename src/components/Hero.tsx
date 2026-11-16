@@ -158,14 +158,18 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onContact }) => {
       {/* Scroll cue: a real control that moves to the first section */}
       <motion.a
         href="#what-we-do"
-        style={reduce ? undefined : { opacity: copyOpacity }}
         onClick={(e) => {
           e.preventDefault();
           document.getElementById('what-we-do')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
         }}
-        className="group absolute z-10 bottom-6 sm:bottom-8 left-5 sm:left-8 md:left-[4.5rem] lg:left-[6.5rem] xl:left-[7.5rem] flex items-center gap-3 py-2 whitespace-nowrap text-[10px] font-mono uppercase tracking-[0.28em] text-neutral-300 hover:text-white transition-colors no-underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+        className="group absolute z-10 bottom-6 sm:bottom-8 left-5 sm:left-8 md:left-[4.5rem] lg:left-[6.5rem] xl:left-[7.5rem] inline-flex items-center gap-3 pl-3.5 pr-4 py-2.5 rounded-full border border-white/20 bg-black/65 whitespace-nowrap text-[10.5px] font-mono uppercase tracking-[0.22em] text-neutral-100 hover:text-white hover:border-white/45 hover:bg-black/80 transition-colors no-underline shadow-[0_8px_30px_rgba(0,0,0,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+        style={{
+          WebkitBackdropFilter: 'blur(12px)',
+          backdropFilter: 'blur(12px)',
+          ...(reduce ? {} : { opacity: copyOpacity }),
+        }}
       >
-        <span aria-hidden="true" className="relative block w-px h-9 bg-white/15 overflow-hidden">
+        <span aria-hidden="true" className="relative block w-px h-5 bg-white/25 overflow-hidden">
           <span
             className="absolute inset-0 bg-white"
             style={{ animation: reduce ? undefined : 'scroll-cue 2.4s cubic-bezier(0.65,0,0.35,1) infinite' }}

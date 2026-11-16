@@ -100,16 +100,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
         />
 
         <div
-          className={`w-full max-w-6xl lg:max-w-[1240px] xl:max-w-[1360px] mx-auto px-4 sm:px-8 pointer-events-auto transition-[padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            scrolled ? 'pt-3 sm:pt-3.5' : 'pt-5 sm:pt-6'
+          className={`w-full max-w-6xl lg:max-w-[1240px] xl:max-w-[1360px] mx-auto px-4 sm:px-8 pt-5 sm:pt-6 pointer-events-auto transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            scrolled ? '-translate-y-2 sm:-translate-y-2.5' : ''
           }`}
         >
           <nav
             id="navbar-container"
             aria-label="Primary"
-            className={`glass-nav relative rounded-2xl px-5 sm:px-8 lg:px-12 xl:px-14 flex items-center justify-between ${
-              scrolled ? 'py-2.5 sm:py-2.5 lg:py-3' : 'py-3 sm:py-3.5 lg:py-4'
-            }`}
+            className="glass-nav relative rounded-2xl px-5 sm:px-8 lg:px-12 xl:px-14 py-3 sm:py-3.5 lg:py-4 flex items-center justify-between"
           >
             {/* Subtle top/upper-left glass reflection sheen */}
             <div
@@ -260,7 +258,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
             id="mobile-nav-dropdown"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: 0.2 } }}
             transition={{ duration: 0.25 }}
             className="md:hidden fixed inset-0 z-40 bg-black/[0.92] overflow-y-auto overscroll-contain"
             style={{ WebkitBackdropFilter: 'blur(24px)', backdropFilter: 'blur(24px)' }}
@@ -274,7 +272,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
                       key={link.name}
                       initial={{ opacity: 0, y: 18 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
+                      exit={{ opacity: 0, transition: { duration: 0.12, delay: 0 } }}
                       transition={{ duration: 0.55, delay: 0.05 + i * 0.06, ease: EASE }}
                       className="border-b border-white/10"
                     >
@@ -311,7 +309,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.12, delay: 0 } }}
                 transition={{ duration: 0.55, delay: 0.32, ease: EASE }}
                 className="mt-10"
               >
