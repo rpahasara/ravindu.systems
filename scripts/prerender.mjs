@@ -7,8 +7,9 @@
  * Runs after `vite build`. Reads the built dist/index.html shell (hashed asset tags
  * + the SEO marker block), then for every REAL published route regenerates the block
  * between <!-- seo:start --> / <!-- seo:end --> with route-specific metadata and writes
- * dist/<route>/index.html. Non-JS crawlers therefore receive correct initial metadata;
- * the browser still loads and hydrates the same React app (assets are root-relative).
+ * dist/<route>/index.html. Non-JS crawlers therefore receive correct initial metadata
+ * plus static semantic body content inside #root (src/lib/staticBody.tsx); the browser
+ * still loads the same React app, which replaces that fallback (assets are root-relative).
  *
  * Source of truth: resolveRouteMeta() / SITE from src/lib/seo.ts — the exact resolver
  * the client uses for SPA navigation. Executed with tsx (dev dependency), Linux/Vercel
@@ -22,6 +23,8 @@ import path from 'node:path';
 import { resolveRouteMeta, SITE } from '../src/lib/seo.ts';
 import { toPath } from '../src/lib/routes.ts';
 import { RESEARCH_THREADS, ESSAYS } from '../src/data/siteData.ts';
+import { PROFILE } from '../src/data/profile.ts';
+import { renderStaticBody, PUBLISHED_ESSAYS } from '../src/lib/staticBody.tsx';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '..', 'dist');
@@ -35,12 +38,11 @@ const SEO_END = '<!-- seo:end -->';
 const PERSON_JSONLD = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Ravindu Pahasara',
-  url: 'https://ravindu.systems',
-  jobTitle: 'DevOps / DevSecOps / Cloud Engineer',
-  description:
-    'DevOps, DevSecOps, and cloud engineering alongside independent R&D in persistent and governed AI systems.',
-  sameAs: ['https://github.com/rpahasara', 'https://www.linkedin.com/in/rpn8/'],
+  name: PROFILE.name,
+  url: SITE.origin,
+  jobTitle: PROFILE.role,
+  description: SITE.defaultDescription,
+  sameAs: [PROFILE.github, PROFILE.linkedin],
 };
 
 // --- escaping ---------------------------------------------------------------
@@ -61,7 +63,9 @@ function buildSeoBlock(meta, extraJsonLd) {
     `<title>${escText(meta.title)}</title>`,
     `<meta name="description" content="${escAttr(meta.description)}" />`,
     `<meta name="robots" content="${meta.noindex ? 'noindex,follow' : 'index,follow'}" />`,
-    `<link rel="canonical" href="${escAttr(meta.canonicalUrl)}" />`,
+    // A noindex page (404) gets no canonical: pointing it at the homepage would send
+    // search engines a conflicting signal.
+    ...(meta.noindex ? [] : [`<link rel="canonical" href="${escAttr(meta.canonicalUrl)}" />`]),
     `<meta property="og:type" content="${meta.ogType}" />`,
     `<meta property="og:site_name" content="${escAttr(SITE.name)}" />`,
     `<meta property="og:title" content="${escAttr(meta.title)}" />`,
@@ -92,6 +96,7 @@ function articleJsonLd(essay, meta) {
     url: meta.canonicalUrl,
     mainEntityOfPage: meta.canonicalUrl,
     author: { '@type': 'Person', name: SITE.name, url: SITE.origin },
+    isPartOf: { '@type': 'Blog', name: `Writing | ${SITE.name}`, url: `${SITE.origin}/writing` },
   };
 }
 
@@ -107,7 +112,8 @@ const routes = [
     input: { page: 'thread', threadId: t.id },
     urlPath: toPath('thread', t.id),
   })),
-  ...ESSAYS.map((e) => ({
+  // Published essays only: drafts/in-review notes get no page, sitemap entry or feed item.
+  ...PUBLISHED_ESSAYS.map((e) => ({
     input: { page: 'article', articleId: e.slug },
     urlPath: toPath('article', e.slug),
   })),
@@ -123,7 +129,16 @@ if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
   );
 }
 const prefix = shell.slice(0, startIdx + SEO_START.length);
-const suffix = shell.slice(endIdx);
+const suffixShell = shell.slice(endIdx);
+
+// Crawler-visible body: static semantic content for the route is placed inside the
+// empty React root (see src/lib/staticBody.tsx for how it stays invisible with JS on).
+const ROOT_EMPTY = '<div id="root"></div>';
+if (!suffixShell.includes(ROOT_EMPTY)) {
+  throw new Error(`prerender: ${ROOT_EMPTY} not found in dist/index.html. Aborting.`);
+}
+const suffixFor = (input) =>
+  suffixShell.replace(ROOT_EMPTY, () => `<div id="root">${renderStaticBody(input)}</div>`);
 
 function outFileFor(urlPath) {
   if (urlPath === '/') return path.join(distDir, 'index.html');
@@ -147,7 +162,7 @@ for (const route of routes) {
     if (essay) extra = articleJsonLd(essay, meta);
   }
   const block = `\n    ${buildSeoBlock(meta, extra)}\n    `;
-  const html = prefix + block + suffix;
+  const html = prefix + block + suffixFor(route.input);
 
   const outFile = outFileFor(route.urlPath);
   mkdirSync(path.dirname(outFile), { recursive: true });
@@ -156,4 +171,59 @@ for (const route of routes) {
   console.log(`prerendered ${route.urlPath.padEnd(40)} -> ${path.relative(distDir, outFile)}`);
 }
 
-console.log(`\nprerender: emitted ${count} route HTML files.`);
+// --- 404 page ------------------------------------------------------------------
+// Served by the host for any path without a file (HTTP 404). Same app shell, so the
+// client renders the not-found view; metadata is noindex.
+{
+  const meta = resolveRouteMeta({ page: 'notfound' });
+  writeFileSync(path.join(distDir, '404.html'), prefix + `\n    ${buildSeoBlock(meta, null)}\n    ` + suffixFor({ page: 'notfound' }), 'utf8');
+  console.log(`prerendered ${'(not found)'.padEnd(40)} -> 404.html`);
+}
+
+// --- sitemap.xml -------------------------------------------------------------
+// Generated from the same route list, so it cannot drift from published content.
+// No <lastmod>: the dataset stores no reliable per-page modification dates.
+{
+  const urls = routes
+    .map((r) => `  <url>\n    <loc>${escText(resolveRouteMeta(r.input).canonicalUrl)}</loc>\n  </url>`)
+    .join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  writeFileSync(path.join(distDir, 'sitemap.xml'), xml, 'utf8');
+  console.log(`generated sitemap.xml (${routes.length} URLs)`);
+}
+
+// --- rss.xml -------------------------------------------------------------------
+// Published technical notes only. <pubDate> is omitted (optional in RSS 2.0) because
+// essays store only a year; inventing a full date would be inaccurate.
+{
+  const items = PUBLISHED_ESSAYS.map((e) => {
+      const url = resolveRouteMeta({ page: 'article', articleId: e.slug }).canonicalUrl;
+      return [
+        '    <item>',
+        `      <title>${escText(e.title)}</title>`,
+        `      <link>${escText(url)}</link>`,
+        `      <guid isPermaLink="true">${escText(url)}</guid>`,
+        `      <description>${escText(e.abstract)}</description>`,
+        '    </item>',
+      ].join('\n');
+    })
+    .join('\n');
+  const rss = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    `    <title>${escText(`Writing | ${SITE.name}`)}</title>`,
+    `    <link>${SITE.origin}/writing</link>`,
+    '    <description>Technical notes on persistent AI systems, verification, memory, identity, and systems engineering.</description>',
+    '    <language>en</language>',
+    `    <atom:link href="${SITE.origin}/rss.xml" rel="self" type="application/rss+xml" />`,
+    items,
+    '  </channel>',
+    '</rss>',
+    '',
+  ].join('\n');
+  writeFileSync(path.join(distDir, 'rss.xml'), rss, 'utf8');
+  console.log('generated rss.xml');
+}
+
+console.log(`\nprerender: emitted ${count} route HTML files + 404.html, sitemap.xml, rss.xml.`);

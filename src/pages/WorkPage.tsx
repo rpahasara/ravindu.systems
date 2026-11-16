@@ -19,15 +19,6 @@ interface WorkPageProps {
   onContactClick: () => void;
 }
 
-// Shared blueprint stage definitions, used by both the approved desktop 4-column
-// schematic and the responsive mobile/tablet sequential layout (identical content).
-const BLUEPRINT_STAGES = [
-  { n: '01', title: 'Declarative Spec', meta: 'GitOps Commit', accent: false },
-  { n: '02', title: 'Admission Control', meta: 'Cosign Signature', accent: true },
-  { n: '03', title: 'Canary Rollout', meta: 'Argo Progressive', accent: false },
-  { n: '04', title: 'Continuous Audit', meta: 'eBPF Telemetry', accent: true },
-] as const;
-
 export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactClick }) => {
   // Touch / coarse-pointer devices: the hover magnifier and its instruction are
   // desktop-only, so suppress the "HOVER TO MAGNIFY" hint on such devices.
@@ -39,6 +30,14 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
     update();
     mq.addEventListener?.('change', update);
     return () => mq.removeEventListener?.('change', update);
+  }, []);
+
+  // Deep links such as /work#case-devsecops: the page is a lazy chunk, so the
+  // browser's own fragment scroll runs before the target exists. Scroll once here.
+  React.useEffect(() => {
+    const id = window.location.hash.replace(/^#/, '');
+    if (!id) return;
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
   }, []);
 
   const engineeringAreas = [
@@ -156,16 +155,23 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
               Selected Engineering Systems
             </h2>
             <p className="mt-2 text-sm text-neutral-300 max-w-2xl">
-              Architectural case studies demonstrating zero-downtime operations, supply-chain verification, and hardened infrastructure.
+              Architectural case studies covering zero-downtime operations, supply-chain verification, and hardened infrastructure.
+            </p>
+            <p className="mt-4 text-xs text-neutral-400 max-w-2xl leading-relaxed border-l border-white/15 pl-3">
+              Each study is labelled by type: reference architecture, engineering pattern, system study, or
+              illustrative case study. They describe designs and their verification criteria. They are not client
+              engagements, and no client names, private repositories, or production metrics are disclosed.
             </p>
           </div>
 
           {/* Large Editorial Cards */}
           <div className="space-y-12">
             {WORK_CASE_STUDIES.map((study) => (
-              <div
+              <article
                 key={study.id}
-                className="rounded-3xl border border-white/10 bg-gradient-to-b from-[#111115] to-[#070709] p-6 sm:p-8 lg:p-10"
+                id={study.id}
+                aria-labelledby={`${study.id}-title`}
+                className="scroll-mt-28 rounded-3xl border border-white/10 bg-gradient-to-b from-[#111115] to-[#070709] p-6 sm:p-8 lg:p-10"
               >
                 {/* Header row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
@@ -195,7 +201,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
 
                 {/* Title & Scope */}
                 <div className="mt-6">
-                  <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                  <h3 id={`${study.id}-title`} className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
                     {study.title}
                   </h3>
                   <p className="mt-3 text-base text-neutral-300 leading-relaxed max-w-3xl">
@@ -203,128 +209,57 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                   </p>
                 </div>
 
-                {/* Architecture Schematic with Investigation Lens */}
-                <div className="my-8">
-                  <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#09090c]">
-                    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.06] text-[11px] font-mono text-neutral-400">
-                      <span>ARCHITECTURE BLUEPRINT // {study.code}</span>
-                      {!isCoarsePointer && (
-                        <span className="hidden lg:inline text-neutral-400">HOVER TO MAGNIFY BLUEPRINT</span>
-                      )}
-                    </div>
+                {/* Study-specific architecture blueprint. One responsive markup tree
+                    (no hidden desktop/mobile duplicates), rendered as an ordered list
+                    so the stage sequence is announced correctly. */}
+                <figure className="my-8 p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#09090c]">
+                  <figcaption className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.06] text-[11px] font-mono text-neutral-400">
+                    <span>ARCHITECTURE BLUEPRINT // {study.code}</span>
+                    {!isCoarsePointer && (
+                      <span className="hidden lg:inline text-neutral-400" aria-hidden="true">
+                        HOVER TO MAGNIFY
+                      </span>
+                    )}
+                  </figcaption>
 
-                    <InvestigationLens label="INSPECT BLUEPRINT · 1.3X">
-                      {/* Desktop (>=1024px), approved 4-column schematic, unchanged */}
-                      <div className="hidden lg:flex w-full aspect-[16/6] min-h-[220px] bg-black/80 rounded-xl border border-white/[0.06] p-6 flex-col justify-between">
-                        <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400">
-                          <span>INGRESS GATEWAY</span>
-                          <span className="text-white">DEPLOYMENT RECONCILIATION BUS</span>
-                          <span>OBSERVABILITY EMITTER</span>
-                        </div>
+                  <InvestigationLens label="INSPECT BLUEPRINT · 1.3X">
+                    <div className="w-full bg-black/80 rounded-xl border border-white/[0.06] p-4 sm:p-6 flex flex-col gap-5">
+                      <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 text-center sm:text-left">
+                        {[
+                          { k: 'Input', v: study.blueprint.input },
+                          { k: 'Control plane', v: study.blueprint.control },
+                          { k: 'Output', v: study.blueprint.output },
+                        ].map((row, rIdx) => (
+                          <div key={row.k} className={rIdx === 1 ? 'sm:text-center' : rIdx === 2 ? 'sm:text-right' : ''}>
+                            <dt className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">{row.k}</dt>
+                            <dd className={`text-xs sm:text-sm mt-0.5 ${rIdx === 1 ? 'text-white font-medium' : 'text-neutral-300'}`}>
+                              {row.v}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
 
-                        {/* Visual topology nodes */}
-                        <div className="grid grid-cols-4 gap-3 my-auto text-center">
-                          <div className="p-3 rounded-lg border border-white/10 bg-white/[0.02]">
-                            <div className="text-[10px] font-mono text-neutral-400">STAGE 01</div>
-                            <div className="text-xs sm:text-sm font-medium text-white mt-1">Declarative Spec</div>
-                            <div className="text-[9px] font-mono text-neutral-400 mt-1">GitOps Commit</div>
-                          </div>
-                          <div className="p-3 rounded-lg border border-white/20 bg-white/[0.06]">
-                            <div className="text-[10px] font-mono text-neutral-300">STAGE 02</div>
-                            <div className="text-xs sm:text-sm font-medium text-white mt-1">Admission Control</div>
-                            <div className="text-[9px] font-mono text-emerald-400 mt-1">Cosign Signature</div>
-                          </div>
-                          <div className="p-3 rounded-lg border border-white/10 bg-white/[0.02]">
-                            <div className="text-[10px] font-mono text-neutral-400">STAGE 03</div>
-                            <div className="text-xs sm:text-sm font-medium text-white mt-1">Canary Rollout</div>
-                            <div className="text-[9px] font-mono text-neutral-400 mt-1">Argo Progressive</div>
-                          </div>
-                          <div className="p-3 rounded-lg border border-white/20 bg-white/[0.06]">
-                            <div className="text-[10px] font-mono text-neutral-300">STAGE 04</div>
-                            <div className="text-xs sm:text-sm font-medium text-white mt-1">Continuous Audit</div>
-                            <div className="text-[9px] font-mono text-emerald-400 mt-1">eBPF Telemetry</div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between text-[10px] font-mono text-neutral-400 pt-2 border-t border-white/[0.06]">
-                          <span>INFRASTRUCTURE SPECIFICATION: RECONCILED</span>
-                          <span>VERIFIED BOUNDARY ENFORCEMENT</span>
-                        </div>
-                      </div>
-
-                      {/* Mobile / tablet (<1024px), content-driven height, sequential flow */}
-                      <div className="lg:hidden w-full bg-black/80 rounded-xl border border-white/[0.06] p-4 sm:p-5 flex flex-col gap-4">
-                        {/* Architecture context: input → control plane → observability */}
-                        <div className="flex flex-col items-center text-center gap-2">
-                          <div>
-                            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">INPUT</div>
-                            <div className="text-sm font-medium text-white mt-0.5">Ingress Gateway</div>
-                          </div>
-                          <div className="h-4 w-px bg-gradient-to-b from-white/25 to-white/5" aria-hidden="true" />
-                          <div>
-                            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">CONTROL PLANE</div>
-                            <div className="text-sm font-medium text-white mt-0.5">Deployment Reconciliation Bus</div>
-                          </div>
-                          <div className="h-4 w-px bg-gradient-to-b from-white/25 to-white/5" aria-hidden="true" />
-                          <div>
-                            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">OBSERVABILITY</div>
-                            <div className="text-sm font-medium text-white mt-0.5">Observability Emitter</div>
-                          </div>
-                        </div>
-
-                        {/* Stage sequence, single column with connectors below 640px */}
-                        <div className="flex flex-col sm:hidden">
-                          {BLUEPRINT_STAGES.map((s, i) => (
-                            <React.Fragment key={s.n}>
-                              <div
-                                className={`p-3.5 rounded-lg border text-center ${
-                                  s.accent ? 'border-white/20 bg-white/[0.06]' : 'border-white/10 bg-white/[0.02]'
-                                }`}
-                              >
-                                <div className={`text-[10px] font-mono ${s.accent ? 'text-neutral-300' : 'text-neutral-400'}`}>
-                                  STAGE {s.n}
-                                </div>
-                                <div className="text-sm font-medium text-white mt-1">{s.title}</div>
-                                <div className={`text-[10px] font-mono mt-1 ${s.accent ? 'text-emerald-400' : 'text-neutral-400'}`}>
-                                  {s.meta}
-                                </div>
-                              </div>
-                              {i < BLUEPRINT_STAGES.length - 1 && (
-                                <div className="mx-auto h-4 w-px bg-gradient-to-b from-white/25 to-white/5" aria-hidden="true" />
-                              )}
-                            </React.Fragment>
-                          ))}
-                        </div>
-
-                        {/* Stage sequence, 2×2 grid between 640px and 1023px */}
-                        <div className="hidden sm:grid grid-cols-2 gap-3">
-                          {BLUEPRINT_STAGES.map((s) => (
-                            <div
-                              key={s.n}
-                              className={`p-3.5 rounded-lg border text-center ${
-                                s.accent ? 'border-white/20 bg-white/[0.06]' : 'border-white/10 bg-white/[0.02]'
-                              }`}
-                            >
-                              <div className={`text-[10px] font-mono ${s.accent ? 'text-neutral-300' : 'text-neutral-400'}`}>
-                                STAGE {s.n}
-                              </div>
-                              <div className="text-sm font-medium text-white mt-1">{s.title}</div>
-                              <div className={`text-[10px] font-mono mt-1 ${s.accent ? 'text-emerald-400' : 'text-neutral-400'}`}>
-                                {s.meta}
-                              </div>
+                      <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 list-none p-0" aria-label={`${study.code} stage sequence`}>
+                        {study.blueprint.stages.map((s, sIdx) => (
+                          <li
+                            key={s.title}
+                            className={`p-3.5 rounded-lg border text-center ${
+                              s.accent ? 'border-white/20 bg-white/[0.06]' : 'border-white/10 bg-white/[0.02]'
+                            }`}
+                          >
+                            <div className={`text-[10px] font-mono ${s.accent ? 'text-neutral-300' : 'text-neutral-400'}`}>
+                              STAGE 0{sIdx + 1}
                             </div>
-                          ))}
-                        </div>
-
-                        {/* Bottom specification metadata, stacked, wraps cleanly */}
-                        <div className="flex flex-col gap-1 pt-3 border-t border-white/[0.06] text-[10px] font-mono text-neutral-400">
-                          <span>INFRASTRUCTURE SPECIFICATION: RECONCILED</span>
-                          <span>VERIFIED BOUNDARY ENFORCEMENT</span>
-                        </div>
-                      </div>
-                    </InvestigationLens>
-                  </div>
-                </div>
+                            <div className="text-sm font-medium text-white mt-1">{s.title}</div>
+                            <div className={`text-[10px] font-mono mt-1 ${s.accent ? 'text-emerald-400' : 'text-neutral-400'}`}>
+                              {s.meta}
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </InvestigationLens>
+                </figure>
 
                 {/* Challenge & Architecture Breakdown */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 text-sm">
@@ -350,7 +285,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                 <div className="mt-8 pt-6 border-t border-white/[0.08]">
                   <h4 className="text-xs font-mono uppercase tracking-wider text-white mb-3 flex items-center gap-2">
                     <CheckCircle size={14} className="text-emerald-400" />
-                    <span>Verified Architectural Invariants:</span>
+                    <span>Verification criteria:</span>
                   </h4>
                   <ul className="space-y-2">
                     {study.verificationProof.map((proof, pIdx) => (
@@ -364,7 +299,25 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                     ))}
                   </ul>
                 </div>
-              </div>
+
+                {study.furtherReading && study.furtherReading.length > 0 && (
+                  <div className="mt-6 pt-5 border-t border-white/[0.06] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+                    <span className="font-mono uppercase tracking-wider text-neutral-500">Built on</span>
+                    {study.furtherReading.map((r) => (
+                      <a
+                        key={r.url}
+                        href={r.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-neutral-300 hover:text-white underline underline-offset-4 decoration-white/20 hover:decoration-white"
+                      >
+                        {r.title}
+                        <span className="sr-only"> ({r.source}, opens in a new tab)</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
             ))}
           </div>
         </div>

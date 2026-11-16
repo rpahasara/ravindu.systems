@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Mail, Check, Copy } from 'lucide-react';
+import { Mail, Check, Copy, ArrowUpRight } from 'lucide-react';
+import { CONTACT_CHANNELS, CONTACT_EMAIL } from '../data/profile';
 
-// The only public-facing contact address. It forwards externally to a private
-// mailbox; that forwarding destination must never appear in the site code or UI.
-const CONTACT_EMAIL = 'contact@ravindu.systems';
+// Topics drawn from the site's own positioning, so the page sets expectations
+// without promising response times or availability that are not guaranteed.
+const TOPICS = [
+  { title: 'Engineering', desc: 'Cloud, platform, DevOps and DevSecOps roles or technical conversations.' },
+  { title: 'Research', desc: 'Persistent and governed AI systems: memory, verification, authority boundaries.' },
+  { title: 'Writing', desc: 'Questions, corrections, or responses to a published technical note.' },
+];
 
 export const ContactPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
@@ -86,7 +91,41 @@ export const ContactPage: React.FC = () => {
               )}
             </button>
           </div>
+
+          {/* Other verified channels */}
+          <ul className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm">
+            {CONTACT_CHANNELS.filter((c) => c.external).map((c) => (
+              <li key={c.id}>
+                <a
+                  id={`contact-${c.id}-link`}
+                  href={c.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 py-1 text-neutral-300 hover:text-white transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                  <span className="font-medium">{c.label}</span>
+                  <span className="text-neutral-500">{c.value}</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </motion.div>
+
+        {/* What to write about, and what helps a useful reply */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+          {TOPICS.map((t) => (
+            <div key={t.title} className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f]">
+              <h2 className="text-base font-semibold text-white tracking-tight">{t.title}</h2>
+              <p className="mt-2 text-sm text-neutral-400 leading-relaxed">{t.desc}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 text-center text-xs text-neutral-500 max-w-xl mx-auto leading-relaxed">
+          A short note on context and what you are looking for helps. Private R&amp;D code and repositories are not
+          shared publicly.
+        </p>
       </div>
     </section>
   );

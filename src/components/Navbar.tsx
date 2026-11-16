@@ -106,6 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
                   }}
                   onMouseEnter={() => onPrefetch?.(link.key)}
                   onFocus={() => onPrefetch?.(link.key)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`inline-flex items-center text-sm font-normal tracking-wide transition-colors duration-200 leading-none ${
                     isActive ? 'text-white font-medium' : 'text-neutral-300 hover:text-white'
                   }`}
@@ -155,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
                 // Opening the menu is clear navigation intent: warm the route chunks.
                 if (next) navLinks.forEach((l) => onPrefetch?.(l.key));
               }}
-              className="p-1 text-neutral-300 hover:text-white transition-colors"
+              className="p-2 -mr-2 text-neutral-300 hover:text-white transition-colors"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-dropdown"
@@ -174,18 +175,19 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage = 'home', onNavigate
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden mt-2 glass-nav rounded-2xl p-5 flex flex-col space-y-4"
+              className="md:hidden mt-2 glass-nav rounded-2xl p-5 flex flex-col space-y-2"
             >
               {navLinks.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
+                  aria-current={currentPage.toLowerCase() === link.key ? 'page' : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     setMobileMenuOpen(false);
                     onNavigate?.(link.name);
                   }}
-                  className="text-neutral-300 hover:text-white text-base py-1 transition-colors"
+                  className="text-neutral-300 hover:text-white text-base py-2 transition-colors"
                 >
                   {link.name}
                 </a>
