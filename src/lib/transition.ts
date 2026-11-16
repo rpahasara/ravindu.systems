@@ -11,7 +11,11 @@
 // the card to the heading instead of fading. Reduced motion and unsupported browsers
 // run `update` directly, so navigation never depends on the animation.
 
-type StartViewTransition = (cb: () => void) => { finished: Promise<void> };
+type StartViewTransition = (cb: () => void) => {
+  finished: Promise<void>;
+  ready?: Promise<void>;
+  updateCallbackDone?: Promise<void>;
+};
 
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -21,7 +25,9 @@ export const prefersReducedMotion = () =>
 export function runViewTransition(update: () => void, morphFrom?: HTMLElement | null): void {
   const start = (document as unknown as { startViewTransition?: StartViewTransition })
     .startViewTransition;
-  if (!start || prefersReducedMotion()) {
+  // No animation when it would not be seen or wanted: unsupported browsers, reduced
+  // motion, and non-visible documents (where frames, and so transitions, are paused).
+  if (!start || prefersReducedMotion() || document.visibilityState !== 'visible') {
     update();
     return;
   }
@@ -41,6 +47,10 @@ export function runViewTransition(update: () => void, morphFrom?: HTMLElement | 
         if (dest) dest.style.setProperty('view-transition-name', 'vt-title');
       }
     });
+    // A newer navigation skips this transition (the route still updates); its `ready`
+    // promise then rejects with AbortError. That is expected, not an error.
+    transition.ready?.catch(() => {});
+    transition.updateCallbackDone?.catch(() => {});
     transition.finished
       .catch(() => {})
       .finally(() => {
