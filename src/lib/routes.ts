@@ -15,7 +15,8 @@ export type PageView =
   | 'about'
   | 'contact'
   | 'article'
-  | 'thread';
+  | 'thread'
+  | 'notfound';
 
 // Clean pathname architecture:
 //   /                          → home

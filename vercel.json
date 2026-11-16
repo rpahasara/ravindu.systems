@@ -1,8 +1,15 @@
 {
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/research/threads/memory",
+      "destination": "/research/threads/thread-01",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/rss.xml",
+      "headers": [{ "key": "Content-Type", "value": "application/rss+xml; charset=utf-8" }]
     }
   ]
 }

@@ -5,12 +5,11 @@
 
 // Lightweight, dependency-free route metadata for this Vite React SPA.
 //
-// IMPORTANT: This updates document <head> AFTER hydration, so it benefits real
-// browsers and JS-executing crawlers only. Social crawlers that do not run
-// JavaScript see the STATIC baseline metadata shipped in index.html (the homepage
-// preview), because the SPA serves that same index.html for every path. Route-level
-// Open Graph is therefore NOT guaranteed to be visible to non-JS crawlers; that would
-// require prerendering/SSR (an architectural change, out of scope here).
+// applyRouteMeta() keeps <head> in sync during client-side navigation. Initial HTML
+// for every published route is generated at build time by scripts/prerender.mjs from
+// the same resolveRouteMeta(), so non-JS crawlers also receive route-level title,
+// canonical, robots and Open Graph tags. Unknown paths are served dist/404.html
+// (noindex) with an HTTP 404 status.
 
 import { toPath, type PageView } from './routes';
 import { RESEARCH_THREADS, ESSAYS } from '../data/siteData';
@@ -134,6 +133,14 @@ export function resolveRouteMeta(route: RouteInput): ResolvedMeta {
         ogType: 'article',
       };
     }
+    case 'notfound':
+      return {
+        title: `Page Not Found | ${SITE.name}`,
+        description: 'The page you requested does not exist on ravindu.systems.',
+        canonicalUrl: `${SITE.origin}/`,
+        noindex: true,
+        ogType: 'website',
+      };
     case 'home':
     default:
       return {

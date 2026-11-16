@@ -82,7 +82,12 @@ export const InvestigationLens: React.FC<InvestigationLensProps> = ({
       {/* Inspection Lens (Desktop Hover) */}
       <AnimatePresence>
         {!isMobile && isHovered && (
+          // The lens re-renders the diagram as a magnified visual copy. It is hidden
+          // from assistive tech and made inert so screen readers, find-in-page and
+          // keyboard focus never meet the content twice.
           <motion.div
+            aria-hidden="true"
+            inert
             initial={{ opacity: 0, scale: 0.88 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.88 }}

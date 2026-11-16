@@ -8,6 +8,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { SelectedWork } from './components/SelectedWork';
+import { EvidenceSection } from './components/EvidenceSection';
 import { FeatureBanner } from './components/FeatureBanner';
 import { Approach } from './components/Approach';
 import { CurrentLabState } from './components/CurrentLabState';
@@ -34,6 +35,9 @@ const ArticleReader = lazy(() =>
 );
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
 
 // Prefetch helpers: warm a route's chunk on clear intent (hover/focus/menu open) so
@@ -89,8 +93,8 @@ function parsePath(pathname: string): RouteState {
   if (a === 'about') return { page: 'about' };
   if (a === 'contact') return { page: 'contact' };
 
-  // Unknown path → home (SPA fallback also routes here on direct entry)
-  return { page: 'home' };
+  // Unknown path → explicit not-found view (served with HTTP 404 via dist/404.html)
+  return { page: 'notfound' };
 }
 
 // Translate any legacy hash URL (#research, #thread/x, #essay/x, …) to a clean pathname
@@ -206,6 +210,9 @@ export default function App() {
           {/* Selected Work */}
           <SelectedWork onNavigate={navigateTo} />
 
+          {/* Evidence: research thread → technical note → engineering pattern */}
+          <EvidenceSection onNavigate={navigateTo} />
+
           {/* Philosophy & Craft Highlight Banner */}
           <FeatureBanner />
 
@@ -251,6 +258,10 @@ export default function App() {
       )}
 
       {currentPage === 'contact' && <ContactPage />}
+
+      {currentPage === 'notfound' && (
+        <NotFoundPage onNavigate={(key) => handleNavClick(key)} />
+      )}
 
       {currentPage === 'article' && (
         <ArticleReader

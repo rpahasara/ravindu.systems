@@ -22,6 +22,7 @@ import path from 'node:path';
 import { resolveRouteMeta, SITE } from '../src/lib/seo.ts';
 import { toPath } from '../src/lib/routes.ts';
 import { RESEARCH_THREADS, ESSAYS } from '../src/data/siteData.ts';
+import { PROFILE } from '../src/data/profile.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '..', 'dist');
@@ -35,12 +36,11 @@ const SEO_END = '<!-- seo:end -->';
 const PERSON_JSONLD = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Ravindu Pahasara',
-  url: 'https://ravindu.systems',
-  jobTitle: 'DevOps / DevSecOps / Cloud Engineer',
-  description:
-    'DevOps, DevSecOps, and cloud engineering alongside independent R&D in persistent and governed AI systems.',
-  sameAs: ['https://github.com/rpahasara', 'https://www.linkedin.com/in/rpn8/'],
+  name: PROFILE.name,
+  url: SITE.origin,
+  jobTitle: PROFILE.role,
+  description: SITE.defaultDescription,
+  sameAs: [PROFILE.github, PROFILE.linkedin],
 };
 
 // --- escaping ---------------------------------------------------------------
@@ -61,7 +61,9 @@ function buildSeoBlock(meta, extraJsonLd) {
     `<title>${escText(meta.title)}</title>`,
     `<meta name="description" content="${escAttr(meta.description)}" />`,
     `<meta name="robots" content="${meta.noindex ? 'noindex,follow' : 'index,follow'}" />`,
-    `<link rel="canonical" href="${escAttr(meta.canonicalUrl)}" />`,
+    // A noindex page (404) gets no canonical: pointing it at the homepage would send
+    // search engines a conflicting signal.
+    ...(meta.noindex ? [] : [`<link rel="canonical" href="${escAttr(meta.canonicalUrl)}" />`]),
     `<meta property="og:type" content="${meta.ogType}" />`,
     `<meta property="og:site_name" content="${escAttr(SITE.name)}" />`,
     `<meta property="og:title" content="${escAttr(meta.title)}" />`,
@@ -92,6 +94,7 @@ function articleJsonLd(essay, meta) {
     url: meta.canonicalUrl,
     mainEntityOfPage: meta.canonicalUrl,
     author: { '@type': 'Person', name: SITE.name, url: SITE.origin },
+    isPartOf: { '@type': 'Blog', name: `Writing | ${SITE.name}`, url: `${SITE.origin}/writing` },
   };
 }
 
@@ -156,4 +159,60 @@ for (const route of routes) {
   console.log(`prerendered ${route.urlPath.padEnd(40)} -> ${path.relative(distDir, outFile)}`);
 }
 
-console.log(`\nprerender: emitted ${count} route HTML files.`);
+// --- 404 page ------------------------------------------------------------------
+// Served by the host for any path without a file (HTTP 404). Same app shell, so the
+// client renders the not-found view; metadata is noindex.
+{
+  const meta = resolveRouteMeta({ page: 'notfound' });
+  writeFileSync(path.join(distDir, '404.html'), prefix + `\n    ${buildSeoBlock(meta, null)}\n    ` + suffix, 'utf8');
+  console.log(`prerendered ${'(not found)'.padEnd(40)} -> 404.html`);
+}
+
+// --- sitemap.xml -------------------------------------------------------------
+// Generated from the same route list, so it cannot drift from published content.
+// No <lastmod>: the dataset stores no reliable per-page modification dates.
+{
+  const urls = routes
+    .map((r) => `  <url>\n    <loc>${escText(resolveRouteMeta(r.input).canonicalUrl)}</loc>\n  </url>`)
+    .join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  writeFileSync(path.join(distDir, 'sitemap.xml'), xml, 'utf8');
+  console.log(`generated sitemap.xml (${routes.length} URLs)`);
+}
+
+// --- rss.xml -------------------------------------------------------------------
+// Published technical notes only. <pubDate> is omitted (optional in RSS 2.0) because
+// essays store only a year; inventing a full date would be inaccurate.
+{
+  const items = ESSAYS.filter((e) => e.status === 'Published')
+    .map((e) => {
+      const url = resolveRouteMeta({ page: 'article', articleId: e.slug }).canonicalUrl;
+      return [
+        '    <item>',
+        `      <title>${escText(e.title)}</title>`,
+        `      <link>${escText(url)}</link>`,
+        `      <guid isPermaLink="true">${escText(url)}</guid>`,
+        `      <description>${escText(e.abstract)}</description>`,
+        '    </item>',
+      ].join('\n');
+    })
+    .join('\n');
+  const rss = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    `    <title>${escText(`Writing | ${SITE.name}`)}</title>`,
+    `    <link>${SITE.origin}/writing</link>`,
+    '    <description>Technical notes on persistent AI systems, verification, memory, identity, and systems engineering.</description>',
+    '    <language>en</language>',
+    `    <atom:link href="${SITE.origin}/rss.xml" rel="self" type="application/rss+xml" />`,
+    items,
+    '  </channel>',
+    '</rss>',
+    '',
+  ].join('\n');
+  writeFileSync(path.join(distDir, 'rss.xml'), rss, 'utf8');
+  console.log('generated rss.xml');
+}
+
+console.log(`\nprerender: emitted ${count} route HTML files + 404.html, sitemap.xml, rss.xml.`);

@@ -57,6 +57,21 @@ export interface WorkCaseStudy {
   architecture: string;
   verificationProof: string[];
   technologies: string[];
+  /** Study-specific architecture blueprint (each study renders its own flow). */
+  blueprint: {
+    input: string;
+    control: string;
+    output: string;
+    stages: { title: string; meta: string; accent?: boolean }[];
+  };
+  /** Public standards/docs the pattern builds on (external, verified URLs). */
+  furtherReading?: FurtherReading[];
+}
+
+export interface FurtherReading {
+  title: string;
+  source: string;
+  url: string;
 }
 
 export interface EssayArticle {
@@ -67,10 +82,24 @@ export interface EssayArticle {
   categoryBadge: string;
   status: 'Published' | 'In Review' | 'Draft' | 'Planned';
   date: string;
+  /** Derived from the word count of contentMarkdown at module load (never hand-set). */
   readTime: string;
   abstract: string;
   linkedThreadId?: string;
   contentMarkdown: string;
+  /** External context for readers; these are not sources the essay quotes. */
+  furtherReading?: FurtherReading[];
+}
+
+// ~200 words/minute, rounded up, minimum one minute. Code fences and markdown
+// symbols are stripped so the estimate reflects readable prose only.
+export function estimateReadTime(markdown: string): string {
+  const words = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[#*>`_-]+/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return `${Math.max(1, Math.ceil(words / 200))} min read`;
 }
 
 export const RESEARCH_AREAS: ResearchArea[] = [
@@ -360,7 +389,7 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
     category: 'Cloud / Platform Engineering',
     scope: 'Production distributed infrastructure across hybrid cloud & multi-region Kubernetes clusters.',
     impactSummary:
-      'Engineered an automated GitOps platform reconciling declarative cluster topologies, self-healing node groups, and zero-downtime canary progressive delivery.',
+      'A reference design for a GitOps platform that reconciles declarative cluster topology, replaces unhealthy nodes automatically, and promotes releases through canary progressive delivery.',
     challenge:
       'Managing stateful cluster resilience during cross-region failovers without incurring data inconsistency or cascade downtime in latency-critical environments.',
     architecture:
@@ -371,6 +400,20 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
       'Cryptographically attested GitOps commit states mapped 1:1 to live cluster workloads',
     ],
     technologies: ['Kubernetes', 'Terraform', 'ArgoCD', 'Cilium eBPF', 'AWS / GCP', 'Prometheus'],
+    blueprint: {
+      input: 'Git repository (desired state)',
+      control: 'ArgoCD reconciliation loop',
+      output: 'Prometheus SLO telemetry',
+      stages: [
+        { title: 'Provision', meta: 'Terraform IaC' },
+        { title: 'Reconcile', meta: 'ArgoCD GitOps sync', accent: true },
+        { title: 'Connect', meta: 'Cilium multi-cluster mesh' },
+        { title: 'Fail over', meta: 'Cordon / drain controllers', accent: true },
+      ],
+    },
+    furtherReading: [
+      { title: 'OpenGitOps principles', source: 'CNCF OpenGitOps', url: 'https://opengitops.dev/' },
+    ],
   },
   {
     id: 'case-devsecops',
@@ -380,7 +423,7 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
     category: 'DevSecOps / Security',
     scope: 'End-to-end cryptographic build pipeline and runtime policy enforcement for mission-critical software.',
     impactSummary:
-      'Architected automated supply-chain security preventing unauthorized code execution from pull request to production container boot.',
+      'An engineering pattern for supply-chain security that blocks unsigned or un-attested code anywhere between pull request and production container start.',
     challenge:
       'Enforcing strict cryptographic provenance without introducing developer friction or stalling deployment velocity.',
     architecture:
@@ -391,6 +434,21 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
       'Automated SBOM generation and cryptographic audit trails stored in verifiable ledgers',
     ],
     technologies: ['Cosign', 'SLSA', 'Kyverno', 'Trivy', 'GitHub Actions', 'Vault'],
+    blueprint: {
+      input: 'Pull request',
+      control: 'Signed build pipeline',
+      output: 'Kubernetes admission decision',
+      stages: [
+        { title: 'Build', meta: 'SLSA provenance attestation' },
+        { title: 'Sign', meta: 'Sigstore Cosign', accent: true },
+        { title: 'Scan', meta: 'SBOM + Trivy CVE triage' },
+        { title: 'Admit', meta: 'Kyverno signature policy', accent: true },
+      ],
+    },
+    furtherReading: [
+      { title: 'SLSA specification v1.0', source: 'OpenSSF', url: 'https://slsa.dev/spec/v1.0/' },
+      { title: 'Sigstore documentation', source: 'Sigstore', url: 'https://docs.sigstore.dev/' },
+    ],
   },
   {
     id: 'case-observability',
@@ -400,7 +458,7 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
     category: 'Reliability / Observability',
     scope: 'Distributed tracing, metric aggregation, and automated degradation circuits for high-throughput services.',
     impactSummary:
-      'Built an observability fabric utilizing eBPF kernel instrumentation and automated mitigation circuits that trigger before human alert thresholds are reached.',
+      'A system study of an observability stack that combines eBPF kernel instrumentation with automated mitigation designed to act before human alert thresholds are reached.',
     challenge:
       'Detecting subtle microservice latency degradation and packet drops in high-concurrency microservice topologies before cascading timeouts occur.',
     architecture:
@@ -411,6 +469,24 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
       'Synthetic probe assertions continuously confirming SLO compliance across endpoints',
     ],
     technologies: ['OpenTelemetry', 'eBPF', 'Grafana', 'Envoy Proxy', 'Vector', 'VictoriaMetrics'],
+    blueprint: {
+      input: 'Service traffic',
+      control: 'Telemetry pipeline',
+      output: 'Mitigation + SLO report',
+      stages: [
+        { title: 'Instrument', meta: 'OpenTelemetry + eBPF' },
+        { title: 'Ship', meta: 'Vector pipelines' },
+        { title: 'Detect', meta: 'SLO burn / synthetic probes', accent: true },
+        { title: 'Mitigate', meta: 'Envoy circuit breaking', accent: true },
+      ],
+    },
+    furtherReading: [
+      {
+        title: 'Monitoring Distributed Systems',
+        source: 'Google SRE Book',
+        url: 'https://sre.google/sre-book/monitoring-distributed-systems/',
+      },
+    ],
   },
   {
     id: 'case-ai-platform',
@@ -420,21 +496,32 @@ export const WORK_CASE_STUDIES: WorkCaseStudy[] = [
     category: 'AI Systems / Infrastructure',
     scope: 'Low-latency stateful inference fabric, memory persistence backplane, and isolated execution sandboxes.',
     impactSummary:
-      'Designed an AI platform architecture supporting stateful multi-agent execution, secure sandboxed code execution, and high-speed semantic caching.',
+      'An illustrative AI platform architecture supporting stateful multi-agent execution, sandboxed code execution, and semantic caching.',
     challenge:
       'Managing volatile multi-tenant LLM state across prolonged interactive agent sessions while preventing memory leakage and unauthorized command execution.',
     architecture:
       'gVisor container sandboxing · Redis vector caching layer · Asynchronous WebSocket backplane · Custom policy-governed RPC gateway separating LLM reasoning from cloud infrastructure.',
     verificationProof: [
-      'Total isolation of untrusted code generation using kernel-level gVisor virtualized boundaries',
+      'Untrusted generated code runs only inside gVisor user-space kernel sandbox boundaries',
       'Deterministic capability tokens required before model outputs can invoke environmental tools',
-      'State persistence verified across container restarts with consistent context recovery',
+      'State persistence checked across container restarts with consistent context recovery',
     ],
     technologies: ['Docker / gVisor', 'Redis', 'Python / FastAPI', 'TypeScript', 'Node.js', 'PostgreSQL'],
+    blueprint: {
+      input: 'Model output (untrusted)',
+      control: 'Policy-governed RPC gateway',
+      output: 'Persisted, verified state',
+      stages: [
+        { title: 'Propose', meta: 'LLM reasoning' },
+        { title: 'Authorize', meta: 'Capability token check', accent: true },
+        { title: 'Execute', meta: 'gVisor sandbox' },
+        { title: 'Persist', meta: 'Redis cache + PostgreSQL', accent: true },
+      ],
+    },
   },
 ];
 
-export const ESSAYS: EssayArticle[] = [
+const ESSAY_SOURCES: Omit<EssayArticle, 'readTime'>[] = [
   {
     id: 'memory-is-not-truth',
     slug: 'memory-is-not-truth',
@@ -443,10 +530,21 @@ export const ESSAYS: EssayArticle[] = [
     categoryBadge: 'TECHNICAL NOTE // MEMORY & CONTINUITY',
     status: 'Published',
     date: '2026',
-    readTime: '11 min read',
     abstract:
       'Persistent AI systems cannot simply save generated output to a vector database and treat it as objective history. Without strict epistemological boundaries, a system will inevitably retrieve its own confabulations, amplify them through feedback loops, and cement hallucinations into its permanent worldview.',
     linkedThreadId: 'thread-01',
+    furtherReading: [
+      {
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        source: 'Lewis et al., arXiv:2005.11401',
+        url: 'https://arxiv.org/abs/2005.11401',
+      },
+      {
+        title: 'Generative Agents: Interactive Simulacra of Human Behavior',
+        source: 'Park et al., arXiv:2304.03442',
+        url: 'https://arxiv.org/abs/2304.03442',
+      },
+    ],
     contentMarkdown: `
 ### The Illusion of Retained Experience
 
@@ -495,10 +593,21 @@ Memory is not a database of records. It is a dynamic filter that preserves conti
     categoryBadge: 'TECHNICAL NOTE // GOVERNED AUTONOMY',
     status: 'Published',
     date: '2026',
-    readTime: '9 min read',
     abstract:
       'In autonomous systems, the completion of an action is regularly mistaken for the accomplishment of a goal. We examine why tool execution must be decoupled from outcome verification, and how deterministic delta assertions protect against silent systemic degradation.',
     linkedThreadId: 'thread-02',
+    furtherReading: [
+      {
+        title: 'SP 800-207: Zero Trust Architecture',
+        source: 'NIST',
+        url: 'https://csrc.nist.gov/pubs/sp/800/207/final',
+      },
+      {
+        title: 'Open Policy Agent documentation',
+        source: 'CNCF Open Policy Agent',
+        url: 'https://www.openpolicyagent.org/docs/latest/',
+      },
+    ],
     contentMarkdown: `
 ### The False Comfort of Exit Code 0
 
@@ -542,7 +651,6 @@ Without independent verification, autonomy is merely accelerated randomness.
     categoryBadge: 'TECHNICAL NOTE // SUBSTRATE INDEPENDENCE',
     status: 'Published',
     date: '2026',
-    readTime: '13 min read',
     abstract:
       'If an autonomous agent’s behavioral identity resides entirely within the parameter weights of a single proprietary language model, that identity evaporates with the next API deprecation. We explore how to decouple agent identity from foundational model substrates.',
     linkedThreadId: 'thread-04',
@@ -573,3 +681,8 @@ Identity is the invariant state; the model is merely the current lens through wh
     `,
   },
 ];
+
+export const ESSAYS: EssayArticle[] = ESSAY_SOURCES.map((essay) => ({
+  ...essay,
+  readTime: estimateReadTime(essay.contentMarkdown),
+}));
