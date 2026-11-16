@@ -217,7 +217,7 @@ export const InstrumentCard: React.FC<InstrumentCardProps> = ({
         <div
           role="group"
           aria-label={`${title}: steps`}
-          className="mt-2 grid gap-1"
+          className="mt-1 grid gap-0.5 min-[360px]:gap-1"
           style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
         >
           {steps.map((s, i) => {
@@ -229,7 +229,7 @@ export const InstrumentCard: React.FC<InstrumentCardProps> = ({
                 onClick={() => select(i)}
                 aria-pressed={on}
                 aria-label={`Step ${i + 1}: ${s.title}. ${s.note}`}
-                className="group/step relative pt-2.5 pb-2 text-left cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                className="group/step relative flex flex-col items-start justify-start min-h-11 min-w-11 pt-2.5 pb-2 text-left cursor-pointer rounded-sm touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2px] rounded-full bg-white/12 overflow-hidden">
                   <span
@@ -239,7 +239,7 @@ export const InstrumentCard: React.FC<InstrumentCardProps> = ({
                   />
                 </span>
                 <span
-                  className={`block text-[10.5px] leading-tight truncate transition-colors duration-300 ${
+                  className={`block max-w-full text-[9.5px] min-[360px]:text-[10.5px] leading-tight truncate transition-colors duration-300 ${
                     on ? 'text-white font-medium' : 'text-neutral-500 group-hover/step:text-neutral-200'
                   }`}
                 >
@@ -261,7 +261,7 @@ export const InstrumentCard: React.FC<InstrumentCardProps> = ({
       </div>
 
       {/* Copy */}
-      <div className="md:col-start-2 md:row-start-2 xl:col-start-1 xl:row-start-4 px-5 sm:px-6 pt-1 md:pt-0 xl:pt-5 mt-5 md:mt-0 xl:mt-0">
+      <div className="md:col-start-2 md:row-start-2 xl:col-start-1 xl:row-start-4 px-5 sm:px-6 pt-1 md:pt-0 xl:pt-5 mt-3 md:mt-0 xl:mt-0">
         <h3 id={`${id}-title`} className="text-xl sm:text-[1.4rem] font-semibold text-white tracking-tight leading-snug">
           {title}
         </h3>
