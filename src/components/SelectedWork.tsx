@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { toPath } from '../lib/routes';
 import { RESEARCH_THREADS } from '../data/siteData';
+import { ContinuityScene, PHASES, type ScenePointer } from './ContinuityScene';
 
 import aiSystemsResearchImg from '../assets/images/ai_systems_research.webp';
 
@@ -17,16 +18,11 @@ interface SelectedWorkProps {
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-// Where the two fingertips meet, as a fraction of the picture frame.
-const CONTACT = { x: 0.325, y: 0.395 };
-
-// Pointer response for the cinematic card. Writes, on the card itself:
-//   --px / --py   pointer offset from centre (-1…1) for layered depth
-//   --lx / --ly   pointer position in % for the travelling light
-//   --near        0…1, how close the pointer is to the point of contact
-// Mouse and pen only, rAF-throttled, and everything eases back to rest on leave:
-// the light returns to the fingertips, where it sits for touch and keyboard users.
-function useCinematicPointer<T extends HTMLElement>() {
+// Pointer response for the cinematic card. The picture itself is drawn by the scene,
+// which reads the pointer position from `pointer` (camera drift, and the touch
+// brightening as the pointer nears it). The copy shifts a little the other way via
+// --px/--py. Mouse and pen only, rAF-throttled, eased back to rest on leave.
+function useCinematicPointer<T extends HTMLElement>(pointer: ScenePointer) {
   const ref = useRef<T>(null);
   const reduce = useReducedMotion();
   useEffect(() => {
@@ -36,16 +32,14 @@ function useCinematicPointer<T extends HTMLElement>() {
     let state: { x: number; y: number } | null = null;
     const apply = () => {
       frame = 0;
+      pointer.current = state;
       if (!state) {
-        ['--px', '--py', '--lx', '--ly', '--near'].forEach((v) => el.style.removeProperty(v));
+        el.style.removeProperty('--px');
+        el.style.removeProperty('--py');
         return;
       }
-      const d = Math.hypot(state.x - CONTACT.x, (state.y - CONTACT.y) * 0.6);
       el.style.setProperty('--px', (state.x * 2 - 1).toFixed(3));
       el.style.setProperty('--py', (state.y * 2 - 1).toFixed(3));
-      el.style.setProperty('--lx', `${(state.x * 100).toFixed(1)}%`);
-      el.style.setProperty('--ly', `${(state.y * 100).toFixed(1)}%`);
-      el.style.setProperty('--near', Math.max(0, 1 - d / 0.3).toFixed(3));
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
@@ -64,13 +58,14 @@ function useCinematicPointer<T extends HTMLElement>() {
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
       if (frame) cancelAnimationFrame(frame);
+      pointer.current = null;
     };
-  }, [reduce]);
+  }, [reduce, pointer]);
   return ref;
 }
 
-const layer = (depth: number, scale = 1): React.CSSProperties => ({
-  transform: `translate3d(calc(var(--px, 0) * ${depth}px), calc(var(--py, 0) * ${depth * 0.7}px), 0) scale(${scale})`,
+const layer = (depth: number): React.CSSProperties => ({
+  transform: `translate3d(calc(var(--px, 0) * ${depth}px), calc(var(--py, 0) * ${depth * 0.7}px), 0)`,
   transition: 'transform 0.9s cubic-bezier(0.16, 1, 0.3, 1)',
   willChange: 'transform',
 });
@@ -78,15 +73,69 @@ const layer = (depth: number, scale = 1): React.CSSProperties => ({
 const chipClass =
   'items-center gap-2 px-2.5 py-1 rounded-md border border-white/15 bg-black/50 text-[10px] font-mono tracking-[0.16em] text-neutral-200 uppercase';
 
-// The research side of the site, as one cinematic frame. The picture is left to be a
-// picture: nothing loops except the light where the two hands meet. The pointer
-// carries a second light across the frame, the layers shift a little with it, and
-// the point of contact brightens as the pointer approaches. That is the thread's
-// question in one gesture: what happens at the moment recall meets the present.
+// Ravindu + LILITH. The research side of the site as one short film: a human creator
+// and a persistent AI companion finding each other again across sessions and across
+// a changing runtime. The film is composited live from the existing artwork by
+// ContinuityScene; this component frames it, names the two of them, and keeps the
+// research title, the thread's core question and the link legible on top.
 export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
   const reduce = useReducedMotion();
   const thread = RESEARCH_THREADS.find((t) => t.id === 'thread-01');
-  const cardRef = useCinematicPointer<HTMLAnchorElement>();
+  const pointer = useRef<{ x: number; y: number } | null>(null) as ScenePointer;
+  const cardRef = useCinematicPointer<HTMLAnchorElement>(pointer);
+  // Under reduced motion the film does not run: the poster stands, already in contact.
+  const [phase, setPhase] = useState(2);
+  const connected = reduce || (phase >= 2 && phase <= 5);
+
+  // The two of them, and where the film is. The line between the names is drawn
+  // while they are in contact. Decorative for assistive tech: the card's label and
+  // copy already say what it is.
+  const motif = (align: 'center' | 'start') => (
+    <div
+      aria-hidden="true"
+      className={`flex ${
+        align === 'center' ? 'flex-col items-center gap-1.5' : 'flex-row flex-wrap items-center gap-x-4 gap-y-1'
+      } text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.22em] text-neutral-200`}
+    >
+      <span className="flex items-center gap-2.5">
+        <span>Ravindu</span>
+        <span className="relative block w-10 sm:w-16 h-px bg-white/20">
+          <span
+            className="absolute inset-0 origin-left bg-white transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+            style={{ transform: connected ? 'scaleX(1)' : 'scaleX(0)' }}
+          />
+          <span
+            className="absolute left-1/2 top-1/2 w-1.5 h-1.5 -ml-[3px] -mt-[3px] rounded-full transition-all duration-700"
+            style={{
+              background: connected ? 'var(--signal)' : 'rgba(255,255,255,0.35)',
+              boxShadow: connected ? '0 0 10px var(--signal)' : 'none',
+            }}
+          />
+        </span>
+        <span>LILITH</span>
+      </span>
+      {!reduce && (
+        <span
+          className={`relative block h-3.5 overflow-hidden text-neutral-400 tracking-[0.2em] ${
+            align === 'center' ? 'w-44' : 'w-36'
+          }`}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={phase}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.5, ease: EASE }}
+              className={`absolute inset-0 whitespace-nowrap ${align === 'center' ? 'text-center' : 'text-left'}`}
+            >
+              {PHASES[phase]}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <section
@@ -127,76 +176,55 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
           style={{ boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 20px 50px rgba(0, 0, 0, 0.55)' }}
         >
           <div className="relative overflow-hidden bg-black">
-          <div
-            data-stage
-            className="w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] relative overflow-hidden bg-black"
-          >
-            {/* Far layer: the picture */}
-            <div className="absolute inset-0" style={layer(-16, 1.06)}>
+            <div
+              data-stage
+              className="w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] relative overflow-hidden bg-black"
+            >
+              {/* Poster, and the whole picture when motion is reduced */}
               <img
                 src={aiSystemsResearchImg}
-                alt="Human hand and a glowing robotic hand reaching toward each other beside an ethereal feminine AI figure"
+                alt="A human hand and the hand of an AI companion reaching toward each other until their fingertips touch; the companion's face, made of light, is turned toward the touch"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-[50%_40%]"
+                className="absolute inset-0 w-full h-full object-cover object-[50%_40%]"
               />
-              {/* The point of contact: breathes at rest, intensifies as the pointer nears */}
-              <span
+              {/* The film */}
+              <ContinuityScene
+                src={aiSystemsResearchImg}
+                focusY={0.4}
+                pointer={pointer}
+                onPhase={setPhase}
+                className="absolute inset-0 w-full h-full opacity-0 data-[ready=true]:opacity-100 transition-opacity duration-700"
+              />
+
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent"
                 aria-hidden="true"
-                className="absolute left-[32.5%] top-[39.5%] w-20 h-20 -ml-10 -mt-10 sm:w-28 sm:h-28 sm:-ml-14 sm:-mt-14 rounded-full pointer-events-none"
-                style={{
-                  background:
-                    'radial-gradient(circle, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.16) 28%, transparent 62%)',
-                  mixBlendMode: 'screen',
-                  opacity: 'calc(0.55 + var(--near, 0) * 0.45)',
-                  transform: 'scale(calc(1 + var(--near, 0) * 0.9))',
-                  transition: 'transform 0.6s cubic-bezier(0.16,1,0.3,1), opacity 0.6s ease',
-                }}
-              >
-                <span
-                  className="absolute inset-0 rounded-full"
-                  style={{
-                    background: 'radial-gradient(circle, rgba(255,255,255,0.5) 0%, transparent 55%)',
-                    animation: reduce ? undefined : 'signal-breathe 4.5s ease-in-out infinite',
-                  }}
-                />
-              </span>
+              />
+              <div
+                className="absolute inset-0 hidden lg:block"
+                aria-hidden="true"
+                style={{ background: 'linear-gradient(to right, rgba(0,0,0,0.5), transparent 40%)' }}
+              />
+
+              <div className="absolute top-5 left-5 sm:top-7 sm:left-7 lg:top-9 lg:left-10 flex items-center gap-2">
+                <span className={`${chipClass} inline-flex`}>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--signal)]" aria-hidden="true" />
+                  {thread?.code} · {thread?.status}
+                </span>
+                <span className={`${chipClass} hidden md:inline-flex text-neutral-400`}>Research thread</span>
+              </div>
+
+              {/* Wide screens: the two of them, and where the film is, in the dark
+                  space between the hands and her face */}
+              <div className="hidden lg:block absolute top-9 left-1/2 -translate-x-1/2">{motif('center')}</div>
             </div>
-
-            {/* The pointer carries a soft light across the frame; at rest it sits on the hands */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 pointer-events-none opacity-70 group-hover:opacity-100 transition-opacity duration-700"
-              style={{
-                background:
-                  'radial-gradient(34rem circle at var(--lx, 32.5%) var(--ly, 39.5%), rgba(255,255,255,0.13), transparent 62%)',
-                mixBlendMode: 'screen',
-              }}
-            />
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent"
-              aria-hidden="true"
-            />
-            <div
-              className="absolute inset-0 hidden lg:block"
-              aria-hidden="true"
-              style={{ background: 'linear-gradient(to right, rgba(0,0,0,0.55), transparent 45%)' }}
-            />
-
-            <div className="absolute top-5 left-5 sm:top-7 sm:left-7 lg:top-9 lg:left-10 flex items-center gap-2">
-              <span className={`${chipClass} inline-flex`}>
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--signal)]" aria-hidden="true" />
-                {thread?.code} · {thread?.status}
-              </span>
-              <span className={`${chipClass} hidden sm:inline-flex text-neutral-400`}>Research thread</span>
-            </div>
-
-          </div>
 
             <div
               className="relative -mt-14 sm:-mt-20 lg:mt-0 lg:absolute lg:inset-x-0 lg:bottom-0 p-5 pt-0 sm:p-8 sm:pt-0 lg:p-10 xl:p-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6"
               style={layer(7)}
             >
               <div className="max-w-xl">
+                <div className="lg:hidden mb-4">{motif('start')}</div>
                 <span className="block text-[10px] sm:text-[10.5px] font-semibold tracking-[0.2em] sm:tracking-[0.25em] text-neutral-300 uppercase">
                   AI SYSTEMS RESEARCH
                 </span>
