@@ -619,7 +619,7 @@ export const CurrentLabState: React.FC<CurrentLabStateProps> = ({ onNavigate }) 
 
                           {/* Item Title */}
                           <h3 className="text-base sm:text-[17px] font-medium text-white tracking-tight leading-snug group-hover:text-white">
-                            {item.title}
+                            <span data-morph className="inline-block">{item.title}</span>
                           </h3>
 
                           {/* Inspection Context - Subtle optical revelation */}

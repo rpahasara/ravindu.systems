@@ -73,14 +73,16 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
             <span className="text-neutral-400">PERSISTENCE & GOVERNANCE</span>
           </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
+          <h1
+            data-vt-title
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.08] max-w-4xl"
           >
+            <span className="line-mask">
+              <span style={{ '--d': '120ms' } as React.CSSProperties}>
             Researching persistent intelligence.
-          </motion.h1>
+              </span>
+            </span>
+          </h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -296,7 +298,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                 {/* Question & Short Description */}
                 <div className="lg:col-span-6">
                   <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight group-hover:text-neutral-200 transition-colors">
-                    {thread.title}
+                    <span data-morph className="inline-block">{thread.title}</span>
                   </h3>
                   <p className="mt-1 text-xs font-mono text-neutral-400">
                     "{thread.coreQuestion}"
@@ -348,12 +350,16 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
               return (
                 <div
                   key={q.id}
-                  className="rounded-2xl border border-white/10 bg-[#0c0c0f] overflow-hidden transition-all duration-200"
+                  className={`rounded-2xl border bg-[#0c0c0f] overflow-hidden transition-colors duration-300 ${
+                    isOpen ? 'border-white/25' : 'border-white/10 hover:border-white/20'
+                  }`}
                 >
                   <button
                     type="button"
                     onClick={() => setOpenQuestionId(isOpen ? null : q.id)}
-                    className="w-full p-6 text-left flex items-center justify-between gap-4 cursor-pointer select-none"
+                    aria-expanded={isOpen}
+                    aria-controls={`question-panel-${q.id}`}
+                    className="group w-full p-6 text-left flex items-center justify-between gap-4 cursor-pointer select-none transition-colors duration-300 hover:bg-white/[0.02] active:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
                   >
                     <div className="flex items-start gap-4">
                       <span className="text-xs font-mono text-neutral-400 mt-1">
@@ -363,21 +369,25 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                         {q.question}
                       </h3>
                     </div>
-                    <ChevronDown
-                      size={18}
-                      className={`text-neutral-400 transition-transform duration-300 shrink-0 ${
-                        isOpen ? 'rotate-180 text-white' : ''
+                    <span
+                      className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        isOpen
+                          ? 'bg-white text-black border-white rotate-180'
+                          : 'border-white/15 text-neutral-400 group-hover:border-white/40 group-hover:text-white'
                       }`}
-                    />
+                    >
+                      <ChevronDown size={16} aria-hidden="true" />
+                    </span>
                   </button>
 
                   <AnimatePresence>
                     {isOpen && (
                       <motion.div
+                        id={`question-panel-${q.id}`}
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.25 }}
+                        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                         className="px-6 pb-8 pt-2 border-t border-white/[0.06]"
                       >
                         {/* Narrow readable text measure with comfortable line-height */}
@@ -688,7 +698,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                   e.preventDefault();
                   onNavigateEssay(essay.id);
                 }}
-                className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-all duration-200 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-6 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] glint hover:border-white/25 transition-all duration-200 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-6 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 <div className="max-w-2xl">
                   <div className="flex items-center gap-3 text-xs font-mono text-neutral-400 mb-2">
@@ -699,7 +709,7 @@ export const ResearchPage: React.FC<ResearchPageProps> = ({
                     <span className="text-emerald-400">{essay.status}</span>
                   </div>
                   <h3 className="text-xl font-bold text-white tracking-tight group-hover:text-neutral-200 transition-colors">
-                    {essay.title}
+                    <span data-morph className="inline-block">{essay.title}</span>
                   </h3>
                   <p className="mt-1.5 text-xs sm:text-sm text-neutral-400 line-clamp-2">
                     {essay.subtitle}

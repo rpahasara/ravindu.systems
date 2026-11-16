@@ -124,14 +124,16 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
             <span className="text-neutral-400">HIGH-RELIABILITY INFRASTRUCTURE</span>
           </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
+          <h1
+            data-vt-title
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.08] max-w-4xl"
           >
+            <span className="line-mask">
+              <span style={{ '--d': '120ms' } as React.CSSProperties}>
             Engineering systems that hold up under pressure.
-          </motion.h1>
+              </span>
+            </span>
+          </h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -417,7 +419,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                   e.preventDefault();
                   onNavigateEssay(essay.id);
                 }}
-                className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] glint hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 <div>
                   <div className="flex items-center gap-3 text-xs font-mono text-neutral-400 mb-2">
@@ -426,7 +428,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigateEssay, onContactCl
                     <span>{essay.readTime}</span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight group-hover:text-neutral-200 transition-colors">
-                    {essay.title}
+                    <span data-morph className="inline-block">{essay.title}</span>
                   </h3>
                   <p className="mt-2 text-xs sm:text-sm text-neutral-400 leading-relaxed">
                     {essay.subtitle}

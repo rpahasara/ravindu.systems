@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Mail, Check, Copy, ArrowUpRight } from 'lucide-react';
 import { CONTACT_CHANNELS, CONTACT_EMAIL } from '../data/profile';
+import { copyText } from '../lib/clipboard';
 
 // Topics drawn from the site's own positioning, so the page sets expectations
 // without promising response times or availability that are not guaranteed.
@@ -12,16 +13,24 @@ const TOPICS = [
 ];
 
 export const ContactPage: React.FC = () => {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const copied = copyState === 'copied';
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard?.writeText(CONTACT_EMAIL);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard unavailable — the mailto link and visible address remain usable */
+    const ok = await copyText(CONTACT_EMAIL);
+    setCopyState(ok ? 'copied' : 'failed');
+    if (!ok) {
+      // Clipboard unavailable: select the visible address so it can be copied by hand.
+      const el = document.querySelector('#contact-email-link span');
+      if (el) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
     }
+    setTimeout(() => setCopyState('idle'), 2400);
   };
 
   return (
@@ -53,8 +62,10 @@ export const ContactPage: React.FC = () => {
             CONTACT
           </span>
 
-          <h1 className="relative z-10 mt-4 text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-bold tracking-tight text-white leading-[1.12] max-w-2xl">
-            Let's talk about systems.
+          <h1 data-vt-title className="relative z-10 mt-4 text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-bold tracking-tight text-white leading-[1.12] max-w-2xl">
+            <span className="line-mask">
+              <span style={{ '--d': '120ms' } as React.CSSProperties}>Let's talk about systems.</span>
+            </span>
           </h1>
 
           <p className="relative z-10 mt-4 text-neutral-300 text-sm sm:text-base md:text-lg max-w-xl leading-relaxed">
@@ -83,12 +94,20 @@ export const ContactPage: React.FC = () => {
                   <Check size={15} className="text-emerald-400" />
                   <span className="text-emerald-300">Copied</span>
                 </>
+              ) : copyState === 'failed' ? (
+                <>
+                  <Copy size={14} />
+                  <span>Address selected, press copy</span>
+                </>
               ) : (
                 <>
                   <Copy size={14} />
                   <span>Copy email</span>
                 </>
               )}
+              <span className="sr-only" role="status">
+                {copied ? 'Email address copied' : copyState === 'failed' ? 'Copy unavailable, address selected' : ''}
+              </span>
             </button>
           </div>
 
@@ -116,10 +135,23 @@ export const ContactPage: React.FC = () => {
         {/* What to write about, and what helps a useful reply */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
           {TOPICS.map((t) => (
-            <div key={t.title} className="p-6 rounded-2xl border border-white/10 bg-[#0c0c0f]">
-              <h2 className="text-base font-semibold text-white tracking-tight">{t.title}</h2>
+            <a
+              key={t.title}
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t.title)}`}
+              aria-label={`Email about ${t.title.toLowerCase()}: ${t.desc}`}
+              className="glint group flex flex-col p-6 rounded-2xl border border-white/10 bg-[#0c0c0f] hover:border-white/25 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <span className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-semibold text-white tracking-tight">{t.title}</h2>
+                <span className="arrow-loop text-neutral-500 group-hover:text-white transition-colors">
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </span>
+              </span>
               <p className="mt-2 text-sm text-neutral-400 leading-relaxed">{t.desc}</p>
-            </div>
+              <span className="mt-4 text-[10.5px] font-mono uppercase tracking-widest text-neutral-500 group-hover:text-neutral-300 transition-colors">
+                Email with this subject
+              </span>
+            </a>
           ))}
         </div>
         <p className="mt-6 text-center text-xs text-neutral-500 max-w-xl mx-auto leading-relaxed">

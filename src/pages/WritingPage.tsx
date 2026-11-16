@@ -75,14 +75,16 @@ export const WritingPage: React.FC<WritingPageProps> = ({
             <span className="text-neutral-400">ESSAYS & ARGUMENTS</span>
           </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
+          <h1
+            data-vt-title
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.08] max-w-4xl"
           >
+            <span className="line-mask">
+              <span style={{ '--d': '120ms' } as React.CSSProperties}>
             Writing about systems.
-          </motion.h1>
+              </span>
+            </span>
+          </h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -110,7 +112,7 @@ export const WritingPage: React.FC<WritingPageProps> = ({
               e.preventDefault();
               onNavigateEssay(featuredEssay.id);
             }}
-            className="relative block rounded-3xl border border-white/15 bg-gradient-to-b from-[#141418] to-[#08080a] p-8 sm:p-12 lg:p-14 hover:border-white/30 transition-all duration-300 cursor-pointer group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="relative block rounded-3xl border border-white/15 bg-gradient-to-b from-[#141418] to-[#08080a] p-8 sm:p-12 lg:p-14 glint hover:border-white/30 transition-all duration-300 cursor-pointer group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             style={{
               boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 25px 60px rgba(0, 0, 0, 0.7)',
             }}
@@ -129,7 +131,7 @@ export const WritingPage: React.FC<WritingPageProps> = ({
               </div>
 
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight group-hover:text-neutral-200 transition-colors">
-                {featuredEssay.title}
+                <span data-morph className="inline-block">{featuredEssay.title}</span>
               </h2>
 
               <p className="mt-4 text-base sm:text-xl text-neutral-300 leading-relaxed font-normal">
@@ -199,7 +201,7 @@ export const WritingPage: React.FC<WritingPageProps> = ({
 
                   <div className="lg:col-span-7">
                     <h3 className="text-xl font-bold text-white tracking-tight group-hover:text-neutral-200 transition-colors">
-                      {essay.title}
+                      <span data-morph className="inline-block">{essay.title}</span>
                     </h3>
                     <p className="mt-2 text-sm text-neutral-300 leading-relaxed font-normal">
                       {essay.subtitle}
