@@ -211,7 +211,7 @@ function PageBody({ route }: { route: StaticRouteInput }) {
           <h1>{heading}</h1>
           <p>{meta.description}</p>
           {WORK_CASE_STUDIES.map((c) => (
-            <article key={c.id}>
+            <article key={c.id} id={c.id}>
               <h2>{c.title}</h2>
               <p>
                 {c.code} · {c.typeBadge} · {c.category}

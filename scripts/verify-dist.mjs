@@ -106,6 +106,7 @@ const workBody = bodies.get('/work') || '';
 for (const c of WORK_CASE_STUDIES) {
   check(workBody.includes(`<h2>${esc(c.title)}</h2>`), `work: case study "${c.code}" title present`);
   check(homeBody.includes(`href="/work#${c.id}"`), `home: links to /work#${c.id}`);
+  check(workBody.includes(`<article id="${c.id}">`), `work: static anchor target #${c.id} exists`);
 }
 for (const t of RESEARCH_THREADS) {
   check((bodies.get(`/research/threads/${t.id}`) || '').includes(`<h1>${esc(t.title)}</h1>`), `thread ${t.id}: <h1> is the real title`);
