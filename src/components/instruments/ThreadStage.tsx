@@ -82,19 +82,32 @@ export const ThreadStage: React.FC<StageProps> = ({ active, running }) => {
             'repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 11px)',
         }}
       />
-      {/* Runtime B wipes across from the right when the runtime is replaced */}
+      {/* Runtime B wipes across from the right when the runtime is replaced. Clipped and
+          translated rather than resized, so the wipe never changes layout. */}
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 right-0 bg-black overflow-hidden"
-        style={{ width: migrated ? '100%' : '0%', transition: `width 1400ms ${EASE}` }}
+        className="absolute inset-0 bg-black overflow-hidden"
+        style={{
+          clipPath: migrated ? 'inset(0 0 0 0)' : 'inset(0 0 0 100%)',
+          transition: `clip-path 1400ms ${EASE}`,
+        }}
       >
         <div
-          className="absolute inset-y-0 right-0 w-[100vw] stage-far"
+          className="absolute inset-0 stage-far"
           style={{
             backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.2) 1px, transparent 1.5px)',
             backgroundSize: '13px 13px',
           }}
         />
+      </div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          transform: migrated ? 'translateX(0)' : 'translateX(100%)',
+          transition: `transform 1400ms ${EASE}`,
+        }}
+      >
         {migrated && <div className="th-seam absolute inset-y-0 left-0 w-px bg-white/70" />}
       </div>
       {/* Atmosphere: darkness at the edges, a little light around the present */}
