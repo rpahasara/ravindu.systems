@@ -143,7 +143,13 @@ export default function App() {
     const onPopState = async () => {
       const next = parsePath(window.location.pathname);
       const seq = ++navSeq.current;
-      await routeLoaders[next.page]?.().catch(() => {});
+      try {
+        await routeLoaders[next.page]?.();
+      } catch {
+        // Route code is gone (a newer build was deployed): load the page fresh.
+        window.location.reload();
+        return;
+      }
       if (seq !== navSeq.current) return;
       runViewTransition(() => flushSync(() => setRoute(next)));
     };
@@ -169,9 +175,17 @@ export default function App() {
     const loader = routeLoaders[page];
     if (loader) {
       const timer = window.setTimeout(() => setPending(true), 140);
-      await loader().catch(() => {});
-      window.clearTimeout(timer);
-      setPending(false);
+      try {
+        await loader();
+      } catch {
+        // Route code is gone (a newer build was deployed while this tab was open):
+        // fall back to a normal page load, which always gets the current build.
+        window.location.assign(toPath(page, param));
+        return;
+      } finally {
+        window.clearTimeout(timer);
+        setPending(false);
+      }
       if (seq !== navSeq.current) return; // a newer navigation superseded this one
     }
 

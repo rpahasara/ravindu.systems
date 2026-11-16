@@ -6,6 +6,7 @@ import { PROFILE } from '../data/profile';
 import { InvestigationLens } from '../components/InvestigationLens';
 import { toPath } from '../lib/routes';
 import { slugify } from '../lib/slug';
+import { copyText } from '../lib/clipboard';
 import { ReadingRail } from '../components/ReadingRail';
 
 
@@ -274,12 +275,9 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
       return;
     }
     // Otherwise copy the canonical URL to the clipboard with a small success state.
-    try {
-      await navigator.clipboard?.writeText(url);
+    if (await copyText(url)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard unavailable, fail silently */
     }
   };
 

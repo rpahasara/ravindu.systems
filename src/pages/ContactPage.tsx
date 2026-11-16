@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Mail, Check, Copy, ArrowUpRight } from 'lucide-react';
 import { CONTACT_CHANNELS, CONTACT_EMAIL } from '../data/profile';
+import { copyText } from '../lib/clipboard';
 
 // Topics drawn from the site's own positioning, so the page sets expectations
 // without promising response times or availability that are not guaranteed.
@@ -12,16 +13,24 @@ const TOPICS = [
 ];
 
 export const ContactPage: React.FC = () => {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const copied = copyState === 'copied';
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard?.writeText(CONTACT_EMAIL);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard unavailable — the mailto link and visible address remain usable */
+    const ok = await copyText(CONTACT_EMAIL);
+    setCopyState(ok ? 'copied' : 'failed');
+    if (!ok) {
+      // Clipboard unavailable: select the visible address so it can be copied by hand.
+      const el = document.querySelector('#contact-email-link span');
+      if (el) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
     }
+    setTimeout(() => setCopyState('idle'), 2400);
   };
 
   return (
@@ -85,12 +94,20 @@ export const ContactPage: React.FC = () => {
                   <Check size={15} className="text-emerald-400" />
                   <span className="text-emerald-300">Copied</span>
                 </>
+              ) : copyState === 'failed' ? (
+                <>
+                  <Copy size={14} />
+                  <span>Address selected, press copy</span>
+                </>
               ) : (
                 <>
                   <Copy size={14} />
                   <span>Copy email</span>
                 </>
               )}
+              <span className="sr-only" role="status">
+                {copied ? 'Email address copied' : copyState === 'failed' ? 'Copy unavailable, address selected' : ''}
+              </span>
             </button>
           </div>
 
