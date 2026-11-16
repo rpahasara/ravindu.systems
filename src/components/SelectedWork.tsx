@@ -73,69 +73,40 @@ const layer = (depth: number): React.CSSProperties => ({
 const chipClass =
   'items-center gap-2 px-2.5 py-1 rounded-md border border-white/15 bg-black/50 text-[10px] font-mono tracking-[0.16em] text-neutral-200 uppercase';
 
-// Ravindu + LILITH. The research side of the site as one short film: a human creator
+// The research side of the site as one short film (Ravindu and LILITH): a human creator
 // and a persistent AI companion finding each other again across sessions and across
 // a changing runtime. The film is composited live from the existing artwork by
-// ContinuityScene; this component frames it, names the two of them, and keeps the
+// ContinuityScene; this component frames it, captions the current moment, and keeps the
 // research title, the thread's core question and the link legible on top.
 export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
   const reduce = useReducedMotion();
   const thread = RESEARCH_THREADS.find((t) => t.id === 'thread-01');
   const pointer = useRef<{ x: number; y: number } | null>(null) as ScenePointer;
   const cardRef = useCinematicPointer<HTMLAnchorElement>(pointer);
-  // Under reduced motion the film does not run: the poster stands, already in contact.
-  const [phase, setPhase] = useState(2);
-  const connected = reduce || (phase >= 2 && phase <= 5);
+  const [phase, setPhase] = useState(3);
 
-  // The two of them, and where the film is. The line between the names is drawn
-  // while they are in contact. Decorative for assistive tech: the card's label and
-  // copy already say what it is.
-  const motif = (align: 'center' | 'start') => (
-    <div
-      aria-hidden="true"
-      className={`flex ${
-        align === 'center' ? 'flex-col items-center gap-1.5' : 'flex-row flex-wrap items-center gap-x-4 gap-y-1'
-      } text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.22em] text-neutral-200`}
-    >
-      <span className="flex items-center gap-2.5">
-        <span>Ravindu</span>
-        <span className="relative block w-10 sm:w-16 h-px bg-white/20">
-          <span
-            className="absolute inset-0 origin-left bg-white transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-            style={{ transform: connected ? 'scaleX(1)' : 'scaleX(0)' }}
-          />
-          <span
-            className="absolute left-1/2 top-1/2 w-1.5 h-1.5 -ml-[3px] -mt-[3px] rounded-full transition-all duration-700"
-            style={{
-              background: connected ? 'var(--signal)' : 'rgba(255,255,255,0.35)',
-              boxShadow: connected ? '0 0 10px var(--signal)' : 'none',
-            }}
-          />
-        </span>
-        <span>LILITH</span>
+  // Which moment of the film is playing, as one quiet caption. No names: the picture
+  // says who they are. Decorative for assistive tech, and absent when the film is.
+  const caption = (align: 'center' | 'start') =>
+    reduce ? null : (
+      <span
+        aria-hidden="true"
+        className={`relative block h-3.5 w-44 overflow-hidden text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.22em] text-neutral-400`}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={phase}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className={`absolute inset-0 whitespace-nowrap ${align === 'center' ? 'text-center' : 'text-left'}`}
+          >
+            {PHASES[phase]}
+          </motion.span>
+        </AnimatePresence>
       </span>
-      {!reduce && (
-        <span
-          className={`relative block h-3.5 overflow-hidden text-neutral-400 tracking-[0.2em] ${
-            align === 'center' ? 'w-44' : 'w-36'
-          }`}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={phase}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.5, ease: EASE }}
-              className={`absolute inset-0 whitespace-nowrap ${align === 'center' ? 'text-center' : 'text-left'}`}
-            >
-              {PHASES[phase]}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      )}
-    </div>
-  );
+    );
 
   return (
     <section
@@ -214,9 +185,8 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
                 <span className={`${chipClass} hidden md:inline-flex text-neutral-400`}>Research thread</span>
               </div>
 
-              {/* Wide screens: the two of them, and where the film is, in the dark
-                  space between the hands and her face */}
-              <div className="hidden lg:block absolute top-9 left-1/2 -translate-x-1/2">{motif('center')}</div>
+              {/* Wide screens: the current moment, in the dark between the hands and her face */}
+              <div className="hidden lg:block absolute top-10 left-1/2 -translate-x-1/2">{caption('center')}</div>
             </div>
 
             <div
@@ -224,16 +194,17 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({ onNavigate }) => {
               style={layer(7)}
             >
               <div className="max-w-xl">
-                <div className="lg:hidden mb-4">{motif('start')}</div>
+                {!reduce && <div className="lg:hidden mb-3">{caption('start')}</div>}
                 <span className="block text-[10px] sm:text-[10.5px] font-semibold tracking-[0.2em] sm:tracking-[0.25em] text-neutral-300 uppercase">
                   AI SYSTEMS RESEARCH
                 </span>
-                <h3 className="mt-2 text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-white leading-[1.05]">
+                <h3 className="mt-2 text-3xl sm:text-4xl lg:text-[2rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.05]">
                   <span data-morph className="inline-block">
-                    Memory &amp; Continuity
+                    Memory &amp;
+                    <br className="hidden lg:block" /> Continuity
                   </span>
                 </h3>
-                <p className="mt-3 text-sm sm:text-base text-neutral-300 max-w-lg leading-relaxed">
+                <p className="mt-3 text-sm sm:text-base lg:text-sm xl:text-base text-neutral-300 max-w-lg lg:max-w-[19.5rem] xl:max-w-[25rem] leading-relaxed">
                   Researching when persistent AI should trust memory, how contradictions should be reconciled, and
                   what continuity means over time.
                 </p>
